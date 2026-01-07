@@ -183,6 +183,7 @@ class DiscoverMoviePoster extends Component {
             {...linkProps}
           >
             <MoviePoster
+              title={title}
               className={styles.poster}
               style={elementStyle}
               images={images}

@@ -202,6 +202,7 @@ function MovieIndexPoster(props: MovieIndexPosterProps) {
 
         <Link className={styles.link} style={elementStyle} to={link}>
           <MoviePoster
+            title={title}
             style={elementStyle}
             images={images}
             size={250}

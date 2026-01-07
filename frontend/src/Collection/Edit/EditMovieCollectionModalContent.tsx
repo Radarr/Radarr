@@ -112,6 +112,7 @@ function EditMovieCollectionModalContent({
           {isSmallScreen ? null : (
             <div className={styles.poster}>
               <MoviePoster
+                title={title}
                 className={styles.poster}
                 images={images}
                 size={250}
