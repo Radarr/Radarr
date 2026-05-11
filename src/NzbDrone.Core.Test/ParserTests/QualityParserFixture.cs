@@ -216,6 +216,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Movie.Title.2024.German.Dubbed.DL.AAC.1080p.WEB.AVC-GROUP", false)]
         [TestCase("The.Movie.2026.Pay.No1.1080p.WEB-DL.DD5.1.H.266-GROUP", false)]
         [TestCase("Movie.Title.2026.1080p.WEB.H266-GROUP", false)]
+        [TestCase("Movie.Title.2020.DOC.MULTi.1080p.ATVP.WEB.Atmos.H.265-TFA", false)]
         public void should_parse_webdl1080p_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, QualitySource.WEBDL, proper, Resolution.R1080p);
