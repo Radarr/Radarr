@@ -25,6 +25,7 @@ function MovieSearchResult(props: MovieSearchResultProps) {
     alternateTitles,
     tmdbId,
     imdbId,
+    wikidataId,
     tags,
   } = props;
 
@@ -66,6 +67,10 @@ function MovieSearchResult(props: MovieSearchResultProps) {
 
         {match.key === 'imdbId' && imdbId ? (
           <div className={styles.alternateTitle}>ImdbId: {imdbId}</div>
+        ) : null}
+
+        {match.key === 'wikidataId' && wikidataId ? (
+          <div className={styles.alternateTitle}>WikidataId: {wikidataId}</div>
         ) : null}
 
         {tag ? (

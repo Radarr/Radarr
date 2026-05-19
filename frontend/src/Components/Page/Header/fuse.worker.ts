@@ -14,6 +14,7 @@ const fuseOptions = {
     'alternateTitles.title',
     'tmdbId',
     'imdbId',
+    'wikidataId',
     'tags.label',
   ],
 };
