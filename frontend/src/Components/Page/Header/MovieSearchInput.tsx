@@ -51,6 +51,7 @@ export interface SuggestedMovie
     | 'alternateTitles'
     | 'tmdbId'
     | 'imdbId'
+    | 'wikidataId'
   > {
   firstCharacter: string;
   tags: Tag[];
@@ -86,6 +87,7 @@ function createUnoptimizedSelector() {
           alternateTitles = [],
           tmdbId,
           imdbId,
+          wikidataId,
           tags = [],
         } = movie;
 
@@ -99,6 +101,7 @@ function createUnoptimizedSelector() {
           alternateTitles,
           tmdbId,
           imdbId,
+          wikidataId,
           firstCharacter: title.charAt(0).toLowerCase(),
           tags: tags.reduce<Tag[]>((acc, id) => {
             const matchingTag = allTags.find((tag) => tag.id === id);
