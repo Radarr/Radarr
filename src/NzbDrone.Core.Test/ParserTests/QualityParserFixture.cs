@@ -214,6 +214,8 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Movie Title 2018 [WEB 1080p HEVC Opus] [Netaro]", false)]
         [TestCase("Movie Title 2018 (WEB 1080p HEVC Opus) [Netaro]", false)]
         [TestCase("Movie.Title.2024.German.Dubbed.DL.AAC.1080p.WEB.AVC-GROUP", false)]
+        [TestCase("The.Movie.2026.Pay.No1.1080p.WEB-DL.DD5.1.H.266-GROUP", false)]
+        [TestCase("Movie.Title.2026.1080p.WEB.H266-GROUP", false)]
         public void should_parse_webdl1080p_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, QualitySource.WEBDL, proper, Resolution.R1080p);
@@ -223,6 +225,8 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Movie.Name.1x04.ITA.1080p.WEBMux.x264-NovaRip", false)]
         [TestCase("Movie.Name.2019.S02E07.Chapter.15.The.Believer.4Kto1080p.DSNYP.Webrip.x265.10bit.EAC3.5.1.Atmos.GokiTAoE", false)]
         [TestCase("Movie.Title.2019.1080p.AMZN.WEB-Rip.DDP.5.1.HEVC", false)]
+        [TestCase("Movie Title 2026 WEBRip 1080p x266-GROUP", false)]
+        [TestCase("Movie Title 2026 German 1080p HDR UHD WEBRip h266-GROUP", false)]
         public void should_parse_webrip1080p_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, QualitySource.WEBRIP, proper, Resolution.R1080p);
@@ -238,6 +242,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Movie.Name.2024.German.AC3D.DL.2160p.Hybrid.WEB.DV.HDR10Plus.HEVC-GROUP", false)]
         [TestCase("Movie.Name.2024.German.Atmos.Dubbed.DL.2160p.Hybrid.WEB.DV.HDR10Plus.HEVC-GROUP", false)]
         [TestCase("Movie.Name.2024.German.EAC3D.DL.2160p.Hybrid.WEB.DV.HDR10Plus.HEVC-GROUP", false)]
+        [TestCase("Movie.Title.2026.2160p.WEB.h266-GROUP", false)]
+        [TestCase("Movie.Title.2026.2160p.WEB-DL.H.266-GROUP", false)]
+        [TestCase("Movie Title 2026 WEB-DL 4k H266 AAC 2Audio-GROUP", false)]
         public void should_parse_webdl2160p_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, QualitySource.WEBDL, proper, Resolution.R2160p);
@@ -299,6 +306,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Movie.Title.2014.German.OPUS.DL.1080p.UHDBDRiP.HDR.AV1-GROUP", false)]
         [TestCase("Movie.Title.1999.German.DL.1080p.HDR.UHDBDRip.AV1-GROUP", false)]
         [TestCase("Movie.Title.1993.Uncut.German.DL.1080p.HDR.UHDBDRip.h265-GROUP", false)]
+        [TestCase("Movie Title 2026 1080p BluRay DD 5 1 Atmos x266-GROUP", false)]
         public void should_parse_bluray1080p_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, QualitySource.BLURAY, proper, Resolution.R1080p);
@@ -319,6 +327,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Movie.Title.2014.2160p.BDRip.AAC.7.1.HDR10.x265.10bit-Markll", false)]
         [TestCase("Movie.Title.1956.German.DL.2160p.HDR.UHDBDRip.h266-GROUP", false)]
         [TestCase("Movie.Title.2021.4K.HDR.2160P.UHDBDRip.HEVC-10bit.GROUP", false)]
+        [TestCase("Movie Title 2026 2160p UHD BluRay H266-GROUP", false)]
         public void should_parse_bluray2160p_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, QualitySource.BLURAY, proper, Resolution.R2160p);
