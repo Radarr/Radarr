@@ -247,6 +247,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Movie.Title.2026.2160p.WEB-DL.H.266-GROUP", false)]
         [TestCase("Movie Title 2026 WEB-DL 4k H266 AAC 2Audio-GROUP", false)]
         [TestCase("Movie.Title.2026.MULTi.2160p.NF.SDR.WEB.DDP.5.1.Atmos.h265-FRESH", false)]
+        [TestCase("Movie.Title.2026.AD.MULTi.VFF.2160p.HDR.DV.WEB.EAC3.5.1.H265-FW", false)]
         public void should_parse_webdl2160p_quality(string title, bool proper)
         {
             ParseAndVerifyQuality(title, QualitySource.WEBDL, proper, Resolution.R2160p);
