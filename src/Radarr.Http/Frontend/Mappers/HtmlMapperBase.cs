@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Http;
 using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnvironmentInfo;
@@ -12,7 +13,7 @@ namespace Radarr.Http.Frontend.Mappers
     {
         private readonly IDiskProvider _diskProvider;
         private readonly Lazy<ICacheBreakerProvider> _cacheBreakProviderFactory;
-        private static readonly Regex ReplaceRegex = new Regex(@"(?:(?<attribute>href|src)=\"")(?<path>.*?(?<extension>css|js|png|ico|ics|svg|json))(?:\"")(?:\s(?<nohash>data-no-hash))?", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex ReplaceRegex = new Regex(@"(?:(?<attribute>href|src)=\"")(?<path>.*?\.(?<extension>css|js|ts|png|ico|ics|svg|json))(?:\"")(?:\s(?<nohash>data-no-hash))?", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         private string _urlBase;
         private string _generatedContent;
@@ -31,7 +32,12 @@ namespace Radarr.Http.Frontend.Mappers
 
         protected abstract string HtmlPath { get; }
 
-        protected override Stream GetContentStream(string filePath)
+        protected virtual string ReadHtml()
+        {
+            return _diskProvider.ReadAllText(HtmlPath);
+        }
+
+        protected override Stream GetContentStream(HttpContext context, string filePath)
         {
             var text = GetHtmlText();
 
@@ -50,7 +56,7 @@ namespace Radarr.Http.Frontend.Mappers
                 return _generatedContent;
             }
 
-            var text = _diskProvider.ReadAllText(HtmlPath);
+            var text = ReadHtml();
             var cacheBreakProvider = _cacheBreakProviderFactory.Value;
 
             text = ReplaceRegex.Replace(text, match =>
