@@ -23,7 +23,7 @@ module.exports = {
     'postcss-simple-vars': {
       variables: () =>
         cssVarsFiles.reduce((acc, vars) => {
-          return Object.assign(acc, reload(vars));
+          return Object.assign(acc, reload(vars).default ?? reload(vars));
         }, {})
     },
     'postcss-color-function': {},

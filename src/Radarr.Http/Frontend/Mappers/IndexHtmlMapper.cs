@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Net.Http;
+using System.Threading.Tasks;
 using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnvironmentInfo;
@@ -13,6 +15,7 @@ namespace Radarr.Http.Frontend.Mappers
         private readonly IAppFolderInfo _appFolderInfo;
         private readonly IConfigFileProvider _configFileProvider;
         private readonly IViteDevServer _viteDevServer;
+        private readonly Logger _logger;
 
         public IndexHtmlMapper(IAppFolderInfo appFolderInfo,
                                IDiskProvider diskProvider,
@@ -25,6 +28,7 @@ namespace Radarr.Http.Frontend.Mappers
             _appFolderInfo = appFolderInfo;
             _configFileProvider = configFileProvider;
             _viteDevServer = viteDevServer;
+            _logger = logger;
         }
 
         protected override string FolderPath => _appFolderInfo.GetUiFolder();
@@ -37,11 +41,6 @@ namespace Radarr.Http.Frontend.Mappers
 
         public override bool CanHandle(string resourceUrl)
         {
-            if (_viteDevServer.HandlesPath(resourceUrl))
-            {
-                return false;
-            }
-
             resourceUrl = resourceUrl.ToLowerInvariant();
 
             return !resourceUrl.StartsWith("/content") &&
@@ -55,7 +54,14 @@ namespace Radarr.Http.Frontend.Mappers
         {
             if (_viteDevServer.IsEnabled)
             {
-                return _viteDevServer.GetIndexHtmlAsync().GetAwaiter().GetResult();
+                try
+                {
+                    return _viteDevServer.GetIndexHtmlAsync().GetAwaiter().GetResult();
+                }
+                catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+                {
+                    _logger.Debug("Vite dev server is unavailable, serving built UI: {0}", ex.Message);
+                }
             }
 
             return base.ReadHtml();

@@ -9,13 +9,11 @@ namespace Radarr.Http.Frontend.Mappers
     public class StaticResourceMapper : StaticResourceMapperBase
     {
         private readonly IAppFolderInfo _appFolderInfo;
-        private readonly IViteDevServer _viteDevServer;
 
-        public StaticResourceMapper(IAppFolderInfo appFolderInfo, IDiskProvider diskProvider, IViteDevServer viteDevServer, Logger logger)
+        public StaticResourceMapper(IAppFolderInfo appFolderInfo, IDiskProvider diskProvider, Logger logger)
             : base(diskProvider, logger)
         {
             _appFolderInfo = appFolderInfo;
-            _viteDevServer = viteDevServer;
         }
 
         protected override string FolderPath => _appFolderInfo.GetUiFolder();
@@ -30,11 +28,6 @@ namespace Radarr.Http.Frontend.Mappers
 
         public override bool CanHandle(string resourceUrl)
         {
-            if (_viteDevServer.HandlesPath(resourceUrl))
-            {
-                return false;
-            }
-
             resourceUrl = resourceUrl.ToLowerInvariant();
 
             if (resourceUrl.StartsWith("/content/manifest") ||

@@ -1,4 +1,4 @@
-module.exports = {
+export default {
   // Page
   pageContentBodyPadding: '20px',
   pageContentBodyPaddingSmallScreen: '10px',
