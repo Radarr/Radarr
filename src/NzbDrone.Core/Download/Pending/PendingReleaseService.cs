@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Download.Pending
         List<RemoteMovie> GetPendingRemoteMovies(int movieId);
         List<Queue.Queue> GetPendingQueue();
         Queue.Queue FindPendingQueueItem(int queueId);
-        void RemovePendingQueueItems(int queueId);
+        void RemovePendingQueueItems(int queueId, bool publishEvent = true);
         RemoteMovie OldestPendingRelease(int movieId);
     }
 
@@ -217,7 +217,7 @@ namespace NzbDrone.Core.Download.Pending
             return GetPendingQueue().SingleOrDefault(p => p.Id == queueId);
         }
 
-        public void RemovePendingQueueItems(int queueId)
+        public void RemovePendingQueueItems(int queueId, bool publishEvent = true)
         {
             var targetItem = FindPendingRelease(queueId);
             var movieReleases = _repository.AllByMovieId(targetItem.MovieId);
@@ -225,6 +225,11 @@ namespace NzbDrone.Core.Download.Pending
             var releasesToRemove = movieReleases.Where(c => c.ParsedMovieInfo.PrimaryMovieTitle == targetItem.ParsedMovieInfo.PrimaryMovieTitle);
 
             _repository.DeleteMany(releasesToRemove.Select(c => c.Id));
+
+            if (publishEvent)
+            {
+                _eventAggregator.PublishEvent(new PendingReleasesUpdatedEvent());
+            }
         }
 
         public RemoteMovie OldestPendingRelease(int movieId)

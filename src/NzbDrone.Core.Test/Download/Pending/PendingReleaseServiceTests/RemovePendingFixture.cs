@@ -69,6 +69,21 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             Subject.RemovePendingQueueItems(queueId);
 
             AssertRemoved(1);
+            VerifyEventPublished<PendingReleasesUpdatedEvent>();
+        }
+
+        [Test]
+        public void should_leave_the_queue_update_to_the_batch_when_requested()
+        {
+            AddPending(id: 1, title: "Movie", year: 2001);
+            AddPending(id: 2, title: "Movie", year: 2001);
+
+            var queueId = HashConverter.GetHashInt31(string.Format("pending-{0}-movie{1}", 1, _movie.Id));
+
+            Subject.RemovePendingQueueItems(queueId, publishEvent: false);
+
+            AssertRemoved(1, 2);
+            VerifyEventNotPublished<PendingReleasesUpdatedEvent>();
         }
 
         private void AssertRemoved(params int[] ids)
