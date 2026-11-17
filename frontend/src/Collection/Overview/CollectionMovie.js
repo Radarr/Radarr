@@ -138,7 +138,7 @@ class CollectionMovie extends Component {
 
             {
               hasPosterError &&
-                <div className={styles.overlayTitle}>
+                <div className={styles.overlayTitle} aria-hidden="true">
                   {title}
                 </div>
             }

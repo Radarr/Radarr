@@ -213,7 +213,9 @@ function MovieIndexPoster(props: MovieIndexPosterProps) {
           />
 
           {hasPosterError ? (
-            <div className={styles.overlayTitle}>{title}</div>
+            <div className={styles.overlayTitle} aria-hidden="true">
+              {title}
+            </div>
           ) : null}
         </Link>
       </div>
