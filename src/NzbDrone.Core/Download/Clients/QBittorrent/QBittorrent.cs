@@ -88,7 +88,7 @@ namespace NzbDrone.Core.Download.Clients.QBittorrent
             }
             catch (DownloadClientException ex) when (ex.InnerException is HttpException httpException && httpException.Response.StatusCode is HttpStatusCode.Conflict)
             {
-                throw new DownloadClientRejectedReleaseException(remoteMovie.Release, "QBittorrent rejected the magnet link due to a conflict", ex);
+                throw new DownloadClientDuplicateReleaseException(remoteMovie.Release, "QBittorrent rejected the magnet link due to a conflict", ex);
             }
 
             if ((!addHasSetShareLimits && setShareLimits) || moveToTop || forceStart)
@@ -152,7 +152,7 @@ namespace NzbDrone.Core.Download.Clients.QBittorrent
             }
             catch (DownloadClientException ex) when (ex.InnerException is HttpException httpException && httpException.Response.StatusCode is HttpStatusCode.Conflict)
             {
-                throw new DownloadClientRejectedReleaseException(remoteMovie.Release, "QBittorrent rejected the torrent file due to a conflict", ex);
+                throw new DownloadClientDuplicateReleaseException(remoteMovie.Release, "QBittorrent rejected the torrent file due to a conflict", ex);
             }
 
             if ((!addHasSetShareLimits && setShareLimits) || moveToTop || forceStart)
