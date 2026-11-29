@@ -129,6 +129,10 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             GivenMatchByMovieTitle();
 
+            Mocker.GetMock<IMovieService>()
+                  .Setup(s => s.FindByTitle(It.IsAny<List<string>>(), It.IsAny<int>(), It.IsAny<List<string>>(), null))
+                  .Returns(_movie);
+
             Subject.Map(_parsedMovieInfo, "", 0, null);
 
             Mocker.GetMock<IMovieService>()
@@ -185,6 +189,36 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             _movie.ImdbId = null;
 
             Subject.Map(_wrongYearInfo, "0", 0, _movieSearchCriteria).Movie.Should().BeNull();
+        }
+
+        private Movie GivenMovieWithYearInTitle()
+        {
+            return Builder<Movie>.CreateNew()
+                                 .With(m => m.Title = "AEW Full Gear 2026")
+                                 .With(m => m.MovieMetadata.Value.CleanTitle = "aewfullgear2026")
+                                 .With(m => m.Year = 2026)
+                                 .With(m => m.MovieMetadata.Value.AlternativeTitles = new List<AlternativeTitle>())
+                                 .With(m => m.MovieMetadata.Value.Translations = new List<MovieTranslation>())
+                                 .Build();
+        }
+
+        [Test]
+        public void should_match_title_that_ends_in_the_year_when_looking_up_by_title()
+        {
+            var movie = GivenMovieWithYearInTitle();
+
+            Mocker.GetMock<IMovieService>()
+                  .Setup(s => s.FindByTitle(It.Is<List<string>>(t => t.Contains("AEW Full Gear 2026")), 2026, It.IsAny<List<string>>(), It.IsAny<List<Movie>>()))
+                  .Returns(movie);
+
+            var parsedMovieInfo = new ParsedMovieInfo
+            {
+                MovieTitles = new List<string> { "AEW Full Gear" },
+                Languages = new List<Language> { Language.English },
+                Year = 2026
+            };
+
+            Subject.Map(parsedMovieInfo, "", 0, null).Movie.Should().Be(movie);
         }
     }
 }
