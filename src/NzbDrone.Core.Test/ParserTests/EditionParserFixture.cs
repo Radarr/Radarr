@@ -50,6 +50,10 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Movie.Title.1971.Signature.Edition.1080p.BluRay.FLAC.2.0.x264-TDD", "Signature Edition")]
         [TestCase("Movie.1979.The.Imperial.Edition.BluRay.720p.DTS.x264-CtrlHD", "Imperial Edition")]
         [TestCase("Movie.1997.Open.Matte.1080p.BluRay.x264.DTS-FGT", "Open Matte")]
+        [TestCase("Movie.Title.2019.Encore.2160p.WEB-DL.DDP5.1.Atmos.H.265-GROUP", "Encore")]
+        [TestCase("Movie: Title 2019 Encore 2160p WEB-DL DD+5.1 HEVC-GROUP", "Encore")]
+        [TestCase("Movie.Title.1979.Redux.1080p.BluRay.DTS.x264-GROUP", "Redux")]
+        [TestCase("Movie Title 1979 Redux 1080p BluRay DTS x264-GROUP", "Redux")]
         public void should_parse_edition(string postTitle, string edition)
         {
             var parsed = Parser.Parser.ParseMovieTitle(postTitle);
