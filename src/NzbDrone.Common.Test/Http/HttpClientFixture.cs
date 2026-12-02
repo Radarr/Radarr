@@ -154,18 +154,19 @@ namespace NzbDrone.Common.Test.Http
         public void bad_ssl_should_fail_when_remote_validation_enabled(CertificateValidationType validationType)
         {
             Mocker.GetMock<IConfigService>().SetupGet(x => x.CertificateValidation).Returns(validationType);
-            var request = new HttpRequest($"https://expired.badssl.com");
+            var request = new HttpRequest("https://expired.badssl.com");
 
             Assert.ThrowsAsync<HttpRequestException>(async () => await Subject.ExecuteAsync(request));
             ExceptionVerification.ExpectedErrors(1);
         }
 
         [Test]
+        [Retry(5)]
         public async Task bad_ssl_should_pass_if_remote_validation_disabled()
         {
             Mocker.GetMock<IConfigService>().SetupGet(x => x.CertificateValidation).Returns(CertificateValidationType.Disabled);
 
-            var request = new HttpRequest($"https://expired.badssl.com");
+            var request = new HttpRequest("https://expired.badssl.com");
 
             await Subject.ExecuteAsync(request);
             ExceptionVerification.ExpectedErrors(0);
@@ -178,7 +179,7 @@ namespace NzbDrone.Common.Test.Http
 
             var response = await Subject.GetAsync<HttpBinResource>(request);
 
-            response.Resource.Url.EndsWith("/get?test=1");
+            response.Resource.Url.Should().EndWith("/get?test=1");
             response.Resource.Args.Should().Contain("test", "1");
         }
 
