@@ -71,6 +71,7 @@ class AddNewMovieModalContent extends Component {
               !isSmallScreen &&
                 <div className={styles.poster}>
                   <MoviePoster
+                    title={title}
                     className={styles.poster}
                     images={images}
                     size={250}

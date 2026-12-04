@@ -1,5 +1,12 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import LazyLoad from 'react-lazyload';
+import translate from 'Utilities/String/translate';
 import { CoverType, Image } from './Movie';
 
 function findImage(images: Image[], coverType: CoverType) {
@@ -23,6 +30,7 @@ export interface MovieImageProps {
   size?: number;
   lazy?: boolean;
   overflow?: boolean;
+  title: string;
   onError?: () => void;
   onLoad?: () => void;
 }
@@ -38,6 +46,7 @@ function MovieImage({
   size = 250,
   lazy = true,
   overflow = false,
+  title,
   onError,
   onLoad,
 }: MovieImageProps) {
@@ -45,6 +54,23 @@ function MovieImage({
   const [hasError, setHasError] = useState(false);
   const [isLoaded, setIsLoaded] = useState(true);
   const image = useRef<Image | null>(null);
+
+  const alt = useMemo(() => {
+    let type = translate('ImagePoster');
+
+    switch (coverType) {
+      case 'fanart':
+        type = translate('ImageFanart');
+        break;
+      case 'headshot':
+        type = translate('ImageHeadshot');
+        break;
+      default:
+        break;
+    }
+
+    return `${title} ${type}`;
+  }, [title, coverType]);
 
   const handleLoad = useCallback(() => {
     setHasError(false);
@@ -90,7 +116,9 @@ function MovieImage({
   }, []);
 
   if (hasError || !url) {
-    return <img className={className} style={style} src={placeholder} />;
+    return (
+      <img alt={alt} className={className} style={style} src={placeholder} />
+    );
   }
 
   if (lazy) {
@@ -100,10 +128,16 @@ function MovieImage({
         offset={100}
         overflow={overflow}
         placeholder={
-          <img className={className} style={style} src={placeholder} />
+          <img
+            alt={alt}
+            className={className}
+            style={style}
+            src={placeholder}
+          />
         }
       >
         <img
+          alt={alt}
           className={className}
           style={style}
           src={url}
@@ -117,6 +151,7 @@ function MovieImage({
 
   return (
     <img
+      alt={alt}
       className={className}
       style={style}
       src={isLoaded ? url : placeholder}

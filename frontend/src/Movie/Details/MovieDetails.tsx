@@ -638,6 +638,7 @@ function MovieDetails({ movieId }: MovieDetailsProps) {
 
           <div className={styles.headerContent}>
             <MoviePoster
+              title={title}
               className={styles.poster}
               images={images}
               size={500}
