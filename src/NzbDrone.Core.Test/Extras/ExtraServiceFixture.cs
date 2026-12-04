@@ -9,6 +9,7 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Extras;
 using NzbDrone.Core.Extras.Files;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Movies;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
@@ -79,6 +80,26 @@ namespace NzbDrone.Core.Test.Extras
 
             Mocker.GetMock<IConfigService>().Setup(v => v.ImportExtraFiles).Returns(true);
             Mocker.GetMock<IConfigService>().Setup(v => v.ExtraFileExtensions).Returns("nfo,srt");
+        }
+
+        [Test]
+        public void should_only_move_extras_for_files_that_were_renamed()
+        {
+            var otherFile = new MovieFile { Id = _movieFile.Id + 1 };
+            Mocker.GetMock<IMediaFileService>().Setup(service => service.GetFilesByMovie(_movie.Id))
+                .Returns(new List<MovieFile> { _movieFile, otherFile });
+
+            Subject.Handle(new MovieRenamedEvent(_movie, new List<RenamedMovieFile>
+            {
+                new RenamedMovieFile { MovieFile = _movieFile, PreviousRelativePath = "Old Release.mkv" }
+            }));
+
+            _subtitleService.Verify(
+                service => service.MoveFilesAfterRename(
+                    _movie,
+                    It.Is<List<MovieFile>>(files => files.Count == 1 && files[0].Id == _movieFile.Id),
+                    It.Is<IReadOnlyDictionary<int, string>>(paths => paths[_movieFile.Id] == "Old Release.mkv")),
+                Times.Once());
         }
 
         private void WithExistingFolder(string path, bool exists = true)

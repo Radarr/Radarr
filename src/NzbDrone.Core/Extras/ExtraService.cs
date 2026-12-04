@@ -153,11 +153,12 @@ namespace NzbDrone.Core.Extras
         public void Handle(MovieRenamedEvent message)
         {
             var movie = message.Movie;
-            var movieFiles = GetMovieFiles(movie.Id);
+            var previousPaths = message.RenamedFiles.ToDictionary(file => file.MovieFile.Id, file => file.PreviousRelativePath);
+            var movieFiles = GetMovieFiles(movie.Id).Where(file => previousPaths.ContainsKey(file.Id)).ToList();
 
             foreach (var extraFileManager in _extraFileManagers)
             {
-                extraFileManager.MoveFilesAfterRename(movie, movieFiles);
+                extraFileManager.MoveFilesAfterRename(movie, movieFiles, previousPaths);
             }
         }
 

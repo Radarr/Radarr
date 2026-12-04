@@ -63,7 +63,7 @@ namespace NzbDrone.Core.Extras.Subtitles
             return Enumerable.Empty<SubtitleFile>();
         }
 
-        public override IEnumerable<ExtraFile> MoveFilesAfterRename(Movie movie, List<MovieFile> movieFiles)
+        public override IEnumerable<ExtraFile> MoveFilesAfterRename(Movie movie, List<MovieFile> movieFiles, IReadOnlyDictionary<int, string> previousPaths = null)
         {
             var subtitleFiles = _subtitleFileService.GetFilesByMovie(movie.Id);
 
@@ -82,6 +82,20 @@ namespace NzbDrone.Core.Extras.Subtitles
 
                     foreach (var subtitleFile in orderedGroup)
                     {
+                        if (previousPaths != null && previousPaths.TryGetValue(movieFile.Id, out var previousPath))
+                        {
+                            if (TryGetExistingSuffix(movieFile.RelativePath, subtitleFile.RelativePath, out _))
+                            {
+                                continue;
+                            }
+
+                            if (TryGetExistingSuffix(previousPath, subtitleFile.RelativePath, out var existingSuffix))
+                            {
+                                movedFiles.AddIfNotNull(MoveFile(movie, movieFile, subtitleFile, existingSuffix));
+                                continue;
+                            }
+                        }
+
                         if (multipleCopies && subtitleFile.Copy == 0)
                         {
                             subtitleFile.Copy = ++copy;
@@ -233,6 +247,28 @@ namespace NzbDrone.Core.Extras.Subtitles
             }
 
             return importedFiles;
+        }
+
+        private static bool TryGetExistingSuffix(string previousVideoPath, string subtitlePath, out string suffix)
+        {
+            suffix = null;
+            var comparison = DiskProviderBase.PathStringComparison;
+            if (string.IsNullOrEmpty(previousVideoPath) ||
+                !string.Equals(Path.GetDirectoryName(previousVideoPath), Path.GetDirectoryName(subtitlePath), comparison))
+            {
+                return false;
+            }
+
+            var videoStem = Path.GetFileNameWithoutExtension(previousVideoPath);
+            var subtitleStem = Path.GetFileNameWithoutExtension(subtitlePath);
+
+            if (!subtitleStem.Equals(videoStem, comparison) && !subtitleStem.StartsWith(videoStem + ".", comparison))
+            {
+                return false;
+            }
+
+            suffix = subtitleStem[videoStem.Length..];
+            return true;
         }
 
         private string GetSuffix(Language language, int copy, List<string> languageTags, bool multipleCopies = false, string title = null)
