@@ -8,6 +8,7 @@ using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Extras.Subtitles;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MovieImport;
 using NzbDrone.Core.Movies;
@@ -78,6 +79,9 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
         [TestCase("Movie_Title_2022 en.srt", "Movie Title - 2022.en.srt")]
         [TestCase(@"Subs\Movie.Title.2022\2_en.srt", "Movie Title - 2022.en.srt")]
         [TestCase("sub.srt", "Movie Title - 2022.srt")]
+        [TestCase("Movie.Title.2022.pt-BR.srt", "Movie Title - 2022.pt-BR.srt")]
+        [TestCase("Movie.Title.2022.pt-BR.forced.srt", "Movie Title - 2022.pt-BR.forced.srt")]
+        [TestCase("Movie.Title.2022.pt.srt", "Movie Title - 2022.pt.srt")]
         public void should_import_matching_subtitle_file(string filePath, string expectedOutputPath)
         {
             var files = new List<string> { Path.Combine(_releaseFolder, filePath).AsOsAgnostic() };
@@ -87,6 +91,31 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
             results.Count.Should().Be(1);
 
             results[0].RelativePath.AsOsAgnostic().PathEquals(expectedOutputPath.AsOsAgnostic()).Should().Be(true);
+        }
+
+        [TestCase("Movie Title - 2022.1080p.pt-BR.srt", "Portuguese", "BR", "Movie Title - 2022.pt-BR.srt")]
+        [TestCase("Movie Title - 2022.1080p.pt-BR.forced.srt", "Unknown", null, "Movie Title - 2022.pt-BR.forced.srt")]
+        [TestCase("Movie Title - 2022.1080p.Commentary.pt-BR.srt", "Unknown", "Commentary", "Movie Title - 2022.Commentary.pt-BR.srt")]
+        [TestCase("Movie Title - 2022.1080p.BR.pt.srt", "Portuguese", "BR", "Movie Title - 2022.BR.pt.srt")]
+        [TestCase("Movie Title - 2022.1080p.en.srt", "English", null, "Movie Title - 2022.en.srt")]
+        [TestCase("Movie Title - 2022.1080p.pt.srt", "Portuguese", null, "Movie Title - 2022.pt.srt")]
+        public void should_rename_subtitle_with_existing_metadata(string originalFileName, string storedLanguage, string storedTitle, string expectedFileName)
+        {
+            var subtitle = new SubtitleFile
+            {
+                MovieFileId = _movieFile.Id,
+                RelativePath = originalFileName,
+                Language = (Language)storedLanguage,
+                Title = storedTitle,
+                Extension = ".srt"
+            };
+            Mocker.GetMock<ISubtitleFileService>()
+                  .Setup(s => s.GetFilesByMovie(_movie.Id))
+                  .Returns(new List<SubtitleFile> { subtitle });
+
+            var result = Subject.MoveFilesAfterRename(_movie, new List<MovieFile> { _movieFile }).Single();
+
+            Path.GetFileName(result.RelativePath).Should().Be(expectedFileName);
         }
 
         [Test]
