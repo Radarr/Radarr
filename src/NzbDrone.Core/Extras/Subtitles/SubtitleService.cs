@@ -63,7 +63,7 @@ namespace NzbDrone.Core.Extras.Subtitles
             return Enumerable.Empty<SubtitleFile>();
         }
 
-        public override IEnumerable<ExtraFile> MoveFilesAfterRename(Movie movie, List<MovieFile> movieFiles, IReadOnlyDictionary<int, string> previousPaths = null)
+        public override IEnumerable<ExtraFile> MoveFilesAfterRename(Movie movie, List<MovieFile> movieFiles)
         {
             var subtitleFiles = _subtitleFileService.GetFilesByMovie(movie.Id);
 
@@ -71,8 +71,27 @@ namespace NzbDrone.Core.Extras.Subtitles
 
             foreach (var movieFile in movieFiles)
             {
-                var groupedExtraFilesForMovieFile = subtitleFiles.Where(m => m.MovieFileId == movieFile.Id)
-                                                            .GroupBy(s => s.AggregateString).ToList();
+                var filesForMovie = subtitleFiles.Where(s => s.MovieFileId == movieFile.Id).ToList();
+
+                // Entries scanned before pt-BR was recognized can have stale language and title metadata.
+                foreach (var subtitleFile in filesForMovie.Where(s => s.Language != Language.PortugueseBR &&
+                                                                     s.RelativePath.Contains("pt-BR", StringComparison.OrdinalIgnoreCase)))
+                {
+                    var subtitleInfo = LanguageParser.ParseBasicSubtitle(subtitleFile.RelativePath);
+
+                    if (subtitleInfo.Language == Language.PortugueseBR)
+                    {
+                        subtitleFile.Language = subtitleInfo.Language;
+                        subtitleFile.LanguageTags = subtitleFile.LanguageTags.Union(subtitleInfo.LanguageTags).ToList();
+
+                        if (string.Equals(subtitleFile.Title, "BR", StringComparison.OrdinalIgnoreCase))
+                        {
+                            subtitleFile.Title = null;
+                        }
+                    }
+                }
+
+                var groupedExtraFilesForMovieFile = filesForMovie.GroupBy(s => s.AggregateString);
 
                 foreach (var group in groupedExtraFilesForMovieFile)
                 {
@@ -82,20 +101,6 @@ namespace NzbDrone.Core.Extras.Subtitles
 
                     foreach (var subtitleFile in orderedGroup)
                     {
-                        if (previousPaths != null && previousPaths.TryGetValue(movieFile.Id, out var previousPath))
-                        {
-                            if (TryGetExistingSuffix(movieFile.RelativePath, subtitleFile.RelativePath, out _))
-                            {
-                                continue;
-                            }
-
-                            if (TryGetExistingSuffix(previousPath, subtitleFile.RelativePath, out var existingSuffix))
-                            {
-                                movedFiles.AddIfNotNull(MoveFile(movie, movieFile, subtitleFile, existingSuffix));
-                                continue;
-                            }
-                        }
-
                         if (multipleCopies && subtitleFile.Copy == 0)
                         {
                             subtitleFile.Copy = ++copy;
@@ -249,28 +254,6 @@ namespace NzbDrone.Core.Extras.Subtitles
             return importedFiles;
         }
 
-        private static bool TryGetExistingSuffix(string previousVideoPath, string subtitlePath, out string suffix)
-        {
-            suffix = null;
-            var comparison = DiskProviderBase.PathStringComparison;
-            if (string.IsNullOrEmpty(previousVideoPath) ||
-                !string.Equals(Path.GetDirectoryName(previousVideoPath), Path.GetDirectoryName(subtitlePath), comparison))
-            {
-                return false;
-            }
-
-            var videoStem = Path.GetFileNameWithoutExtension(previousVideoPath);
-            var subtitleStem = Path.GetFileNameWithoutExtension(subtitlePath);
-
-            if (!subtitleStem.Equals(videoStem, comparison) && !subtitleStem.StartsWith(videoStem + ".", comparison))
-            {
-                return false;
-            }
-
-            suffix = subtitleStem[videoStem.Length..];
-            return true;
-        }
-
         private string GetSuffix(Language language, int copy, List<string> languageTags, bool multipleCopies = false, string title = null)
         {
             var suffixBuilder = new StringBuilder();
@@ -295,7 +278,7 @@ namespace NzbDrone.Core.Extras.Subtitles
             if (language != Language.Unknown)
             {
                 suffixBuilder.Append('.');
-                suffixBuilder.Append(IsoLanguages.Get(language).TwoLetterCode);
+                suffixBuilder.Append(language == Language.PortugueseBR ? "pt-BR" : IsoLanguages.Get(language).TwoLetterCode);
             }
 
             if (languageTags.Any())
