@@ -203,7 +203,7 @@ class RestoreBackupModalContent extends Component {
           </div>
         </ModalBody>
 
-        <ModalFooter>
+        <ModalFooter className={styles.footer}>
           <div className={styles.additionalInfo}>
             {translate('RestartReloadNote')}
           </div>
