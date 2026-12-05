@@ -22,7 +22,7 @@ namespace NzbDrone.Core.HealthCheck.Checks
 
         public override HealthCheck Check()
         {
-            var deletedMovie = _movieService.GetAllMovies().Where(v => v.MovieMetadata.Value.Status == MovieStatusType.Deleted).ToList();
+            var deletedMovie = _movieService.GetMoviesByStatus(MovieStatusType.Deleted);
 
             if (deletedMovie.Empty())
             {

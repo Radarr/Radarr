@@ -50,5 +50,50 @@ namespace NzbDrone.Core.Test.MovieTests.MovieRepositoryTests
 
             Subject.All().Single().QualityProfile.Should().NotBeNull();
         }
+
+        [Test]
+        public void should_only_get_movies_with_the_given_status()
+        {
+            var profile = new QualityProfile
+            {
+                Items = Qualities.QualityFixture.GetDefaultQualities(Quality.Bluray1080p, Quality.DVD, Quality.HDTV720p),
+                FormatItems = CustomFormatsTestHelpers.GetDefaultFormatItems(),
+                MinFormatScore = 0,
+                Cutoff = Quality.Bluray1080p.Id,
+                Name = "TestProfile"
+            };
+
+            _profileRepository.Insert(profile);
+
+            var released = Builder<MovieMetadata>.CreateNew()
+                .With(m => m.TmdbId = 1001)
+                .With(m => m.Status = MovieStatusType.Released)
+                .BuildNew();
+
+            var deleted = Builder<MovieMetadata>.CreateNew()
+                .With(m => m.TmdbId = 1002)
+                .With(m => m.Status = MovieStatusType.Deleted)
+                .BuildNew();
+
+            Db.Insert(released);
+            Db.Insert(deleted);
+
+            Subject.Insert(Builder<Movie>.CreateNew()
+                .With(m => m.MovieMetadataId = released.Id)
+                .With(m => m.QualityProfileId = profile.Id)
+                .With(m => m.Path = "/movies/released")
+                .BuildNew());
+
+            Subject.Insert(Builder<Movie>.CreateNew()
+                .With(m => m.MovieMetadataId = deleted.Id)
+                .With(m => m.QualityProfileId = profile.Id)
+                .With(m => m.Path = "/movies/deleted")
+                .BuildNew());
+
+            var result = Subject.GetMoviesByStatus(MovieStatusType.Deleted);
+
+            result.Should().HaveCount(1);
+            result.Single().MovieMetadata.Value.TmdbId.Should().Be(1002);
+        }
     }
 }
