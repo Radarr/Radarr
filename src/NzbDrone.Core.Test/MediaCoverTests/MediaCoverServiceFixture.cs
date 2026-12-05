@@ -143,6 +143,50 @@ namespace NzbDrone.Core.Test.MediaCoverTests
                   .Verify(v => v.FileExists(It.IsAny<string>()), Times.Never());
         }
 
+        [TestCase(MediaCoverTypes.Fanart)]
+        [TestCase(MediaCoverTypes.Banner)]
+        [TestCase(MediaCoverTypes.Screenshot)]
+        [TestCase(MediaCoverTypes.Clearlogo)]
+        public void should_not_create_resized_covers_for_types_that_are_never_requested(MediaCoverTypes coverType)
+        {
+            _movie.MovieMetadata.Value.Images = new List<MediaCover.MediaCover> { new(coverType, "https://image.example.com/image.jpg") };
+
+            Mocker.GetMock<ICoverExistsSpecification>()
+                  .Setup(v => v.AlreadyExists(It.IsAny<string>(), It.IsAny<string>()))
+                  .Returns(false);
+
+            Mocker.GetMock<IDiskProvider>()
+                  .Setup(v => v.FileExists(It.IsAny<string>()))
+                  .Returns(true);
+
+            Subject.HandleAsync(new MovieUpdatedEvent(_movie));
+
+            Mocker.GetMock<IImageResizer>()
+                  .Verify(v => v.Resize(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()), Times.Never());
+        }
+
+        [Test]
+        public void should_create_500_and_250_resized_posters()
+        {
+            _movie.MovieMetadata.Value.Images = new List<MediaCover.MediaCover> { new(MediaCoverTypes.Poster, "https://image.example.com/poster.jpg") };
+
+            Mocker.GetMock<ICoverExistsSpecification>()
+                  .Setup(v => v.AlreadyExists(It.IsAny<string>(), It.IsAny<string>()))
+                  .Returns(false);
+
+            Mocker.GetMock<IDiskProvider>()
+                  .Setup(v => v.FileExists(It.IsAny<string>()))
+                  .Returns(true);
+
+            Subject.HandleAsync(new MovieUpdatedEvent(_movie));
+
+            Mocker.GetMock<IImageResizer>()
+                  .Verify(v => v.Resize(It.IsAny<string>(), It.Is<string>(s => s.EndsWith("poster-500.jpg")), 500), Times.Once());
+
+            Mocker.GetMock<IImageResizer>()
+                  .Verify(v => v.Resize(It.IsAny<string>(), It.Is<string>(s => s.EndsWith("poster-250.jpg")), 250), Times.Once());
+        }
+
         [Test]
         public void should_resize_covers_if_main_downloaded()
         {

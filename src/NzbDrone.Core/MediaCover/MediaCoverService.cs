@@ -215,18 +215,12 @@ namespace NzbDrone.Core.MediaCover
                 default:
                     return;
 
+                // Only the sizes the UI actually requests are generated. Fanart is displayed
+                // from the full size image, and banners/screenshots are never displayed.
+                // A request for a missing resized image falls back to the full size image.
                 case MediaCoverTypes.Poster:
                 case MediaCoverTypes.Headshot:
                     heights = new[] { 500, 250 };
-                    break;
-
-                case MediaCoverTypes.Banner:
-                    heights = new[] { 70, 35 };
-                    break;
-
-                case MediaCoverTypes.Fanart:
-                case MediaCoverTypes.Screenshot:
-                    heights = new[] { 360, 180 };
                     break;
             }
 
