@@ -1,3 +1,4 @@
+using System.IO;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnvironmentInfo;
 using SixLabors.ImageSharp;
@@ -13,6 +14,13 @@ namespace NzbDrone.Core.MediaCover
     public interface IImageResizer
     {
         void Resize(string source, string destination, int height);
+
+        /// <summary>
+        /// Downscales the image in place if it is taller than <paramref name="maxHeight"/>.
+        /// Images that are not taller are left untouched.
+        /// </summary>
+        /// <returns>True if the image was resized, false if it was already within the limit.</returns>
+        bool ShrinkToHeight(string path, int maxHeight);
     }
 
     public class ImageResizer : IImageResizer
@@ -68,6 +76,47 @@ namespace NzbDrone.Core.MediaCover
 
                 throw;
             }
+        }
+
+        public bool ShrinkToHeight(string path, int maxHeight)
+        {
+            if (!_enabled)
+            {
+                return false;
+            }
+
+            // Only reads the image header, so images already within the limit are cheap to check.
+            var info = Image.Identify(_decoderOptions, path);
+
+            if (info.Height <= maxHeight)
+            {
+                return false;
+            }
+
+            // Write to a temp file first so a failure can't corrupt the existing image.
+            var tempPath = path + ".tmp" + Path.GetExtension(path);
+
+            try
+            {
+                using (var image = Image.Load(_decoderOptions, path))
+                {
+                    image.Mutate(x => x.Resize(0, maxHeight));
+                    image.Save(tempPath);
+                }
+
+                _diskProvider.MoveFile(tempPath, path, true);
+            }
+            catch
+            {
+                if (_diskProvider.FileExists(tempPath))
+                {
+                    _diskProvider.DeleteFile(tempPath);
+                }
+
+                throw;
+            }
+
+            return true;
         }
     }
 }

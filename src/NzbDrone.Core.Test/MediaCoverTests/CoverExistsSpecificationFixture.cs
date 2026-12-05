@@ -3,6 +3,7 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.Test.Framework;
@@ -24,7 +25,13 @@ namespace NzbDrone.Core.Test.MediaCoverTests
 
         private void GivenFileExistsOnDisk()
         {
-            Mocker.GetMock<IDiskProvider>().Setup(c => c.FileExists(It.IsAny<string>())).Returns(true);
+            Mocker.GetMock<IDiskProvider>().Setup(c => c.FileExists("c:\\file.exe")).Returns(true);
+        }
+
+        private void GivenSourceMarker(string contents)
+        {
+            Mocker.GetMock<IDiskProvider>().Setup(c => c.FileExists("c:\\file.exe.source")).Returns(true);
+            Mocker.GetMock<IDiskProvider>().Setup(c => c.ReadAllText("c:\\file.exe.source")).Returns(contents);
         }
 
         private void GivenExistingFileSize(long bytes)
@@ -60,6 +67,37 @@ namespace NzbDrone.Core.Test.MediaCoverTests
         public void should_return_true_if_there_is_no_size_header_and_file_exist()
         {
             GivenExistingFileSize(100);
+            Subject.AlreadyExists("http://url", "c:\\file.exe").Should().BeFalse();
+        }
+
+        [Test]
+        public void should_return_true_if_source_marker_matches_url_even_if_size_differs()
+        {
+            GivenExistingFileSize(100);
+            GivenSourceMarker("http://url".SHA256Hash());
+            _httpResponse.Headers.ContentLength = 200;
+
+            Subject.AlreadyExists("http://url", "c:\\file.exe").Should().BeTrue();
+        }
+
+        [Test]
+        public void should_not_make_a_request_if_source_marker_exists()
+        {
+            GivenExistingFileSize(100);
+            GivenSourceMarker("http://url".SHA256Hash());
+
+            Subject.AlreadyExists("http://url", "c:\\file.exe");
+
+            Mocker.GetMock<IHttpClient>().Verify(c => c.Head(It.IsAny<HttpRequest>()), Times.Never());
+        }
+
+        [Test]
+        public void should_return_false_if_source_marker_is_for_a_different_url()
+        {
+            GivenExistingFileSize(100);
+            GivenSourceMarker("http://other-url".SHA256Hash());
+            _httpResponse.Headers.ContentLength = 100;
+
             Subject.AlreadyExists("http://url", "c:\\file.exe").Should().BeFalse();
         }
     }

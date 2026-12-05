@@ -27,6 +27,10 @@ namespace NzbDrone.Core.MediaCover
         IHandleAsync<MoviesDeletedEvent>,
         IMapCoversToLocal
     {
+        // The UI displays posters at most 500px tall (1500px on 3x displays), so anything
+        // taller than this is wasted disk space.
+        private const int MaxPosterHeight = 1920;
+
         private readonly IMediaCoverProxy _mediaCoverProxy;
         private readonly IImageResizer _resizer;
         private readonly IHttpClient _httpClient;
@@ -187,6 +191,7 @@ namespace NzbDrone.Core.MediaCover
 
                 foreach (var tuple in toResize)
                 {
+                    EnsureMaxCoverSize(movie, tuple.Item1);
                     EnsureResizedCovers(movie, tuple.Item1, !tuple.Item2);
                 }
             }
@@ -203,7 +208,54 @@ namespace NzbDrone.Core.MediaCover
             var fileName = GetCoverPath(movie.Id, cover.CoverType);
 
             _logger.Info("Downloading {0} for {1} {2}", cover.CoverType, movie, cover.RemoteUrl);
+
+            // The marker describes the file being replaced, so it is no longer valid.
+            var markerPath = CoverAlreadyExistsSpecification.GetMarkerPath(fileName);
+
+            if (_diskProvider.FileExists(markerPath))
+            {
+                _diskProvider.DeleteFile(markerPath);
+            }
+
             _httpClient.DownloadFile(cover.RemoteUrl, fileName);
+        }
+
+        private void EnsureMaxCoverSize(Movie movie, MediaCover cover)
+        {
+            if (cover.CoverType != MediaCoverTypes.Poster || cover.RemoteUrl.IsNullOrWhiteSpace())
+            {
+                return;
+            }
+
+            var fileName = GetCoverPath(movie.Id, cover.CoverType);
+            var markerPath = CoverAlreadyExistsSpecification.GetMarkerPath(fileName);
+            var sourceHash = cover.RemoteUrl.SHA256Hash();
+
+            try
+            {
+                if (!_diskProvider.FileExists(fileName))
+                {
+                    return;
+                }
+
+                // Already downscaled from this url.
+                if (_diskProvider.FileExists(markerPath) && _diskProvider.ReadAllText(markerPath).Trim() == sourceHash)
+                {
+                    return;
+                }
+
+                if (_resizer.ShrinkToHeight(fileName, MaxPosterHeight))
+                {
+                    _logger.Debug("Downscaled {0} for {1} to a maximum height of {2}", cover.CoverType, movie, MaxPosterHeight);
+
+                    // Remember the source url, since the file size no longer matches the remote file.
+                    _diskProvider.WriteAllText(markerPath, sourceHash);
+                }
+            }
+            catch (Exception e)
+            {
+                _logger.Debug(e, "Couldn't downscale media cover {0} for {1}, keeping full size image instead.", cover.CoverType, movie);
+            }
         }
 
         private void EnsureResizedCovers(Movie movie, MediaCover cover, bool forceResize)
