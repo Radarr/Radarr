@@ -1,4 +1,5 @@
-﻿using System.Net;
+﻿using System.IO;
+using System.Net;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
@@ -14,6 +15,8 @@ namespace NzbDrone.Core.Test.MediaCoverTests
     {
         private HttpResponse _httpResponse;
 
+        private string CoverPath => Path.Combine(TempFolder, "poster.jpg");
+
         [SetUp]
         public void Setup()
         {
@@ -24,13 +27,14 @@ namespace NzbDrone.Core.Test.MediaCoverTests
 
         private void GivenFileExistsOnDisk()
         {
-            Mocker.GetMock<IDiskProvider>().Setup(c => c.FileExists("c:\\file.exe")).Returns(true);
+            // Everything exists except the source marker, which is only present when GivenSourceMarker is used
+            Mocker.GetMock<IDiskProvider>().Setup(c => c.FileExists(It.Is<string>(s => !s.EndsWith(".source")))).Returns(true);
         }
 
         private void GivenSourceMarker(string contents)
         {
-            Mocker.GetMock<IDiskProvider>().Setup(c => c.FileExists("c:\\file.exe.source")).Returns(true);
-            Mocker.GetMock<IDiskProvider>().Setup(c => c.ReadAllText("c:\\file.exe.source")).Returns(contents);
+            Mocker.GetMock<IDiskProvider>().Setup(c => c.FileExists(It.Is<string>(s => s.EndsWith(".source")))).Returns(true);
+            Mocker.GetMock<IDiskProvider>().Setup(c => c.ReadAllText(It.Is<string>(s => s.EndsWith(".source")))).Returns(contents);
         }
 
         private void GivenExistingFileSize(long bytes)
@@ -76,7 +80,7 @@ namespace NzbDrone.Core.Test.MediaCoverTests
             GivenSourceMarker("http://url".SHA256Hash());
             _httpResponse.Headers.ContentLength = 200;
 
-            Subject.AlreadyExists("http://url", "c:\\file.exe").Should().BeTrue();
+            Subject.AlreadyExists("http://url", CoverPath).Should().BeTrue();
         }
 
         [Test]
@@ -85,7 +89,7 @@ namespace NzbDrone.Core.Test.MediaCoverTests
             GivenExistingFileSize(100);
             GivenSourceMarker("http://url".SHA256Hash());
 
-            Subject.AlreadyExists("http://url", "c:\\file.exe");
+            Subject.AlreadyExists("http://url", CoverPath);
 
             Mocker.GetMock<IHttpClient>().Verify(c => c.Head(It.IsAny<HttpRequest>()), Times.Never());
         }
@@ -97,7 +101,7 @@ namespace NzbDrone.Core.Test.MediaCoverTests
             GivenSourceMarker("http://other-url".SHA256Hash());
             _httpResponse.Headers.ContentLength = 100;
 
-            Subject.AlreadyExists("http://url", "c:\\file.exe").Should().BeFalse();
+            Subject.AlreadyExists("http://url", CoverPath).Should().BeFalse();
         }
     }
 }
