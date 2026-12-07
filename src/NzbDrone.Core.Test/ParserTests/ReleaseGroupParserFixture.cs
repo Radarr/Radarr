@@ -198,5 +198,13 @@ namespace NzbDrone.Core.Test.ParserTests
         {
             Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().BeNull();
         }
+
+        [TestCase("Movie Title (1979) [1080p]")]
+        [TestCase("Movie Title (2020) [2160p]")]
+        [TestCase("Movie.Title.2020.[720p]")]
+        public void should_not_parse_resolution_in_brackets_as_release_group(string title)
+        {
+            Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().BeNull();
+        }
     }
 }
