@@ -158,11 +158,11 @@ function DeleteMovieModalContent(props: DeleteMovieModalContentProps) {
         </div>
 
         <ul>
-          {movies.map(({ title, path, statistics = {} }) => {
+          {movies.map(({ id, title, path, statistics = {} }) => {
             const { movieFileCount = 0, sizeOnDisk = 0 } = statistics;
 
             return (
-              <li key={title}>
+              <li key={id}>
                 <span>{title}</span>
 
                 {deleteFiles && (
