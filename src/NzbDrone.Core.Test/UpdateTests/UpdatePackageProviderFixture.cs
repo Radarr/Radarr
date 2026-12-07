@@ -4,6 +4,7 @@ using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Common.Http;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Update;
 
@@ -18,6 +19,7 @@ namespace NzbDrone.Core.Test.UpdateTests
         }
 
         [Test]
+        [Retry(5, RetryExceptions = [typeof(HttpException)])]
         public void no_update_when_version_higher()
         {
             UseRealHttp();
@@ -25,6 +27,7 @@ namespace NzbDrone.Core.Test.UpdateTests
         }
 
         [Test]
+        [Retry(5, RetryExceptions = [typeof(HttpException)])]
         public void finds_update_when_version_lower()
         {
             UseRealHttp();
@@ -32,6 +35,7 @@ namespace NzbDrone.Core.Test.UpdateTests
         }
 
         [Test]
+        [Retry(5, RetryExceptions = [typeof(HttpException)])]
         [Ignore("TODO: Update API")]
         public void should_get_master_if_branch_doesnt_exit()
         {
@@ -40,6 +44,7 @@ namespace NzbDrone.Core.Test.UpdateTests
         }
 
         [Test]
+        [Retry(5, RetryExceptions = [typeof(HttpException)])]
         public void should_get_recent_updates()
         {
             const string branch = "nightly";
