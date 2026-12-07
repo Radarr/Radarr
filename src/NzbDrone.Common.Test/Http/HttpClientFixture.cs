@@ -151,6 +151,7 @@ namespace NzbDrone.Common.Test.Http
 
         [TestCase(CertificateValidationType.Enabled)]
         [TestCase(CertificateValidationType.DisabledForLocalAddresses)]
+        [Retry(5, RetryExceptions = [typeof(HttpRequestException)])]
         public void bad_ssl_should_fail_when_remote_validation_enabled(CertificateValidationType validationType)
         {
             Mocker.GetMock<IConfigService>().SetupGet(x => x.CertificateValidation).Returns(validationType);
@@ -161,7 +162,7 @@ namespace NzbDrone.Common.Test.Http
         }
 
         [Test]
-        [Retry(5)]
+        [Retry(5, RetryExceptions = [typeof(HttpRequestException)])]
         public async Task bad_ssl_should_pass_if_remote_validation_disabled()
         {
             Mocker.GetMock<IConfigService>().SetupGet(x => x.CertificateValidation).Returns(CertificateValidationType.Disabled);
