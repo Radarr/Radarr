@@ -124,8 +124,7 @@ namespace NzbDrone.Core.ImportLists
 
                     if (newTags.Any())
                     {
-                        var tagNames = newTags.Select(id => allTags.TryGetValue(id, out var name) ? name : id.ToString());
-                        _logger.Debug("{0} [{1}] Merging {2} tags from list {3}: [{4}]", report.TmdbId, report.Title, newTags.Count, importList.Name, string.Join(", ", tagNames));
+                        _logger.Debug("{0} [{1}] Merging {2} tags from list {3}: [{4}]", report.TmdbId, report.Title, newTags.Count, importList.Name, FormatTagNames(newTags, allTags));
                         existingMovie.Tags = existingMovie.Tags.Union(importList.Tags).ToHashSet();
                     }
                 }
@@ -135,8 +134,7 @@ namespace NzbDrone.Core.ImportLists
 
             var monitorType = importList.Monitor;
 
-            var initialTagNames = importList.Tags.Select(id => allTags.TryGetValue(id, out var name) ? name : id.ToString());
-            _logger.Debug("{0} [{1}] Adding to import queue from list {2} with tags: [{3}]", report.TmdbId, report.Title, importList.Name, string.Join(", ", initialTagNames));
+            _logger.Debug("{0} [{1}] Adding to import queue from list {2} with tags: [{3}]", report.TmdbId, report.Title, importList.Name, FormatTagNames(importList.Tags, allTags));
 
             moviesToAdd[report.TmdbId] = new Movie
             {
@@ -211,8 +209,7 @@ namespace NzbDrone.Core.ImportLists
                         movie.Tags = movie.Tags.Union(tagsFromLists).ToHashSet();
                         moviesToUpdate.Add(movie);
 
-                        var tagNames = newTags.Select(id => allTags.TryGetValue(id, out var name) ? name : id.ToString());
-                        _logger.Debug("Adding {0} tags to {1}: {2}", newTags.Count, movie.Title, string.Join(", ", tagNames));
+                        _logger.Debug("Adding {0} tags to {1}: {2}", newTags.Count, movie.Title, FormatTagNames(newTags, allTags));
                     }
                 }
             }
@@ -222,6 +219,11 @@ namespace NzbDrone.Core.ImportLists
                 _logger.ProgressInfo("Updating tags for {0} movies from import lists", moviesToUpdate.Count);
                 _movieService.UpdateMovie(moviesToUpdate, true);
             }
+        }
+
+        private static string FormatTagNames(IEnumerable<int> tagIds, Dictionary<int, string> allTags)
+        {
+            return string.Join(", ", tagIds.Select(id => allTags.TryGetValue(id, out var name) ? name : id.ToString()));
         }
 
         public void Execute(ImportListSyncCommand message)
