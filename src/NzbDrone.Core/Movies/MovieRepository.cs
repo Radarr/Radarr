@@ -23,6 +23,7 @@ namespace NzbDrone.Core.Movies
         PagingSpec<Movie> MoviesWithoutFiles(PagingSpec<Movie> pagingSpec);
         List<Movie> GetMoviesByFileId(int fileId);
         List<Movie> GetMoviesByCollectionTmdbId(int collectionId);
+        List<Movie> GetMoviesByStatus(MovieStatusType status);
         PagingSpec<Movie> MoviesWhereCutoffUnmet(PagingSpec<Movie> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff);
         Movie FindByPath(string path);
         Dictionary<int, string> AllMoviePaths();
@@ -231,6 +232,11 @@ namespace NzbDrone.Core.Movies
         public List<Movie> GetMoviesByCollectionTmdbId(int collectionId)
         {
             return Query(x => x.MovieMetadata.Value.CollectionTmdbId == collectionId);
+        }
+
+        public List<Movie> GetMoviesByStatus(MovieStatusType status)
+        {
+            return Query(x => x.MovieMetadata.Value.Status == status);
         }
 
         public List<Movie> MoviesBetweenDates(DateTime start, DateTime end, bool includeUnmonitored)
