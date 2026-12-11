@@ -2087,5 +2087,7 @@
     "NotificationsNtfySettingsHeaders": "Header",
     "DeleteBackupWithName": "Sicherung {name} löschen",
     "RestoreBackupWithName": "Sicherung {name} löschen",
-    "RemoveFavoriteFolderWithPath": "Füge {path} zu deinen Lieblingsordnern hinzu"
+    "RemoveFavoriteFolderWithPath": "Füge {path} zu deinen Lieblingsordnern hinzu",
+    "ImportListsTraktSettingsSmartList": "Liste",
+    "ReadTheWikiForHealthIssue": "{Mitteilung}"
 }

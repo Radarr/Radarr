@@ -1919,7 +1919,7 @@
     "CustomFormatsSpecificationQualityModifier": "Kwaliteitsklasse",
     "DeleteMovieFolderMovieCount": "{movieFileCount} film bestanden, totaal {size}",
     "Disposition": "Bestandsverwerking",
-    "DownloadClientFloodSettingsPostImportTagsHelpText": "Voegt tags toe na de import van een download.",
+    "DownloadClientFloodSettingsPostImportTagsHelpText": "Voegt tags toe nadat een download is geïmporteerd. Torrents met al deze tags worden uit de wachtrij gefilterd en worden niet automatisch verwijderd.",
     "DownloadClientSettingsOlderPriorityMovieHelpText": "Prioriteit voor het downloaden van films die meer dan 21 dagen geleden zijn verschenen",
     "DownloadClientSettingsRecentPriorityMovieHelpText": "Prioriteit voor het downloaden van films die binnen de laatste 21 dagen zijn verschenen",
     "DownloadFailedMovieTooltip": "Film download mislukt",
