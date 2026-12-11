@@ -71,8 +71,27 @@ namespace NzbDrone.Core.Extras.Subtitles
 
             foreach (var movieFile in movieFiles)
             {
-                var groupedExtraFilesForMovieFile = subtitleFiles.Where(m => m.MovieFileId == movieFile.Id)
-                                                            .GroupBy(s => s.AggregateString).ToList();
+                var filesForMovie = subtitleFiles.Where(s => s.MovieFileId == movieFile.Id).ToList();
+
+                // Entries scanned before pt-BR was recognized can have stale language and title metadata.
+                foreach (var subtitleFile in filesForMovie.Where(s => s.Language != Language.PortugueseBR &&
+                                                                     s.RelativePath.Contains("pt-BR", StringComparison.OrdinalIgnoreCase)))
+                {
+                    var subtitleInfo = LanguageParser.ParseBasicSubtitle(subtitleFile.RelativePath);
+
+                    if (subtitleInfo.Language == Language.PortugueseBR)
+                    {
+                        subtitleFile.Language = subtitleInfo.Language;
+                        subtitleFile.LanguageTags = subtitleFile.LanguageTags.Union(subtitleInfo.LanguageTags).ToList();
+
+                        if (string.Equals(subtitleFile.Title, "BR", StringComparison.OrdinalIgnoreCase))
+                        {
+                            subtitleFile.Title = null;
+                        }
+                    }
+                }
+
+                var groupedExtraFilesForMovieFile = filesForMovie.GroupBy(s => s.AggregateString);
 
                 foreach (var group in groupedExtraFilesForMovieFile)
                 {
@@ -259,7 +278,7 @@ namespace NzbDrone.Core.Extras.Subtitles
             if (language != Language.Unknown)
             {
                 suffixBuilder.Append('.');
-                suffixBuilder.Append(IsoLanguages.Get(language).TwoLetterCode);
+                suffixBuilder.Append(language == Language.PortugueseBR ? "pt-BR" : IsoLanguages.Get(language).TwoLetterCode);
             }
 
             if (languageTags.Any())
