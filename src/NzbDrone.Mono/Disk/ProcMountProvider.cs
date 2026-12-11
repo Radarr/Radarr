@@ -16,6 +16,7 @@ namespace NzbDrone.Mono.Disk
 
     public class ProcMountProvider : IProcMountProvider
     {
+        private const string PROC_MOUNTINFO_FILENAME = @"/proc/self/mountinfo";
         private const string PROC_MOUNTS_FILENAME = @"/proc/mounts";
         private const string PROC_FILESYSTEMS_FILENAME = @"/proc/filesystems";
 
@@ -38,6 +39,11 @@ namespace NzbDrone.Mono.Disk
         {
             try
             {
+                if (File.Exists(PROC_MOUNTINFO_FILENAME))
+                {
+                    return ReadMountInfo(File.ReadLines(PROC_MOUNTINFO_FILENAME));
+                }
+
                 if (File.Exists(PROC_MOUNTS_FILENAME))
                 {
                     var lines = File.ReadAllLines(PROC_MOUNTS_FILENAME);
@@ -49,12 +55,70 @@ namespace NzbDrone.Mono.Disk
             {
                 if (!_hasLoggedProcMountFailure)
                 {
-                    _logger.Debug(ex, "Failed to retrieve mounts from {0}", PROC_MOUNTS_FILENAME);
+                    _logger.Debug(ex, "Failed to retrieve mounts from {0} or {1}", PROC_MOUNTINFO_FILENAME, PROC_MOUNTS_FILENAME);
                     _hasLoggedProcMountFailure = true;
                 }
             }
 
             return new List<IMount>();
+        }
+
+        internal List<IMount> ReadMountInfo(IEnumerable<string> lines)
+        {
+            var entries = lines.Select(line => line.Split(' '))
+                .Where(fields => fields.Length >= 10)
+                .Select(fields => (Fields: fields, Separator: Array.IndexOf(fields, "-", 6)))
+                .Where(entry => entry.Separator >= 6 && entry.Fields.Length == entry.Separator + 4)
+                .ToDictionary(entry => entry.Fields[0]);
+
+            // The top mount at a shared mountpoint has no child at that same path.
+            // Mount IDs and record order do not describe which mount is on top.
+            var covered = entries.Values
+                .Where(entry => entries.TryGetValue(entry.Fields[1], out var parent) &&
+                                parent.Fields[4] == entry.Fields[4] &&
+                                parent.Fields[0] != entry.Fields[0])
+                .Select(entry => entry.Fields[1])
+                .ToHashSet();
+
+            var mounts = new List<IMount>();
+            foreach (var entry in entries.Values)
+            {
+                var fields = entry.Fields;
+                if (covered.Contains(fields[0]) || IsBelowCoveredMount(fields))
+                {
+                    continue;
+                }
+
+                var options = ParseOptions(fields[5]);
+                foreach (var option in ParseOptions(fields[entry.Separator + 3]))
+                {
+                    options.TryAdd(option.Key, option.Value);
+                }
+
+                var mount = CreateMount(ExpandEscapes(fields[entry.Separator + 2]),
+                    ExpandEscapes(fields[4]), fields[entry.Separator + 1], options);
+                if (mount != null)
+                {
+                    mounts.Add(mount);
+                }
+            }
+
+            return mounts;
+
+            bool IsBelowCoveredMount(string[] fields)
+            {
+                while (fields[0] != fields[1] && entries.TryGetValue(fields[1], out var parent))
+                {
+                    if (covered.Contains(fields[1]) && parent.Fields[4] != fields[4])
+                    {
+                        return true;
+                    }
+
+                    fields = parent.Fields;
+                }
+
+                return false;
+            }
         }
 
         private Dictionary<string, bool> GetFileSystems()
@@ -105,11 +169,11 @@ namespace NzbDrone.Mono.Disk
                 return null;
             }
 
-            var name = split[0];
-            var mount = split[1];
-            var type = split[2];
-            var options = ParseOptions(split[3]);
+            return CreateMount(split[0], split[1], split[2], ParseOptions(split[3]));
+        }
 
+        private IMount CreateMount(string name, string mount, string type, Dictionary<string, string> options)
+        {
             if (!mount.StartsWith("/"))
             {
                 // Possible a namespace like 'net:[1234]'.
