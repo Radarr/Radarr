@@ -37,25 +37,29 @@ namespace NzbDrone.Mono.Disk
 
         public List<IMount> GetMounts()
         {
+            return GetMounts(PROC_MOUNTINFO_FILENAME, PROC_MOUNTS_FILENAME);
+        }
+
+        internal List<IMount> GetMounts(string mountInfoPath, string mountsPath)
+        {
+            var mounts = TryReadMounts(mountInfoPath, ReadMountInfo);
+            return mounts.Count > 0 ? mounts : TryReadMounts(mountsPath, lines => lines.Select(ParseLine).OfType<IMount>().ToList());
+        }
+
+        private List<IMount> TryReadMounts(string path, Func<IEnumerable<string>, List<IMount>> read)
+        {
             try
             {
-                if (File.Exists(PROC_MOUNTINFO_FILENAME))
+                if (File.Exists(path))
                 {
-                    return ReadMountInfo(File.ReadLines(PROC_MOUNTINFO_FILENAME));
-                }
-
-                if (File.Exists(PROC_MOUNTS_FILENAME))
-                {
-                    var lines = File.ReadAllLines(PROC_MOUNTS_FILENAME);
-
-                    return lines.Select(ParseLine).OfType<IMount>().ToList();
+                    return read(File.ReadLines(path));
                 }
             }
             catch (Exception ex)
             {
                 if (!_hasLoggedProcMountFailure)
                 {
-                    _logger.Debug(ex, "Failed to retrieve mounts from {0} or {1}", PROC_MOUNTINFO_FILENAME, PROC_MOUNTS_FILENAME);
+                    _logger.Debug(ex, "Failed to retrieve mounts from {0}", path);
                     _hasLoggedProcMountFailure = true;
                 }
             }
@@ -65,38 +69,32 @@ namespace NzbDrone.Mono.Disk
 
         internal List<IMount> ReadMountInfo(IEnumerable<string> lines)
         {
-            var entries = lines.Select(line => line.Split(' '))
-                .Where(fields => fields.Length >= 10)
-                .Select(fields => (Fields: fields, Separator: Array.IndexOf(fields, "-", 6)))
-                .Where(entry => entry.Separator >= 6 && entry.Fields.Length == entry.Separator + 4)
-                .ToDictionary(entry => entry.Fields[0]);
+            var entries = lines.Select(ParseMountInfoEntry).OfType<MountInfoEntry>().ToDictionary(entry => entry.Id);
 
             // The top mount at a shared mountpoint has no child at that same path.
             // Mount IDs and record order do not describe which mount is on top.
             var covered = entries.Values
-                .Where(entry => entries.TryGetValue(entry.Fields[1], out var parent) &&
-                                parent.Fields[4] == entry.Fields[4] &&
-                                parent.Fields[0] != entry.Fields[0])
-                .Select(entry => entry.Fields[1])
+                .Where(entry => entry.Id != entry.ParentId &&
+                                entries.TryGetValue(entry.ParentId, out var parent) &&
+                                parent.MountPoint == entry.MountPoint)
+                .Select(entry => entry.ParentId)
                 .ToHashSet();
 
             var mounts = new List<IMount>();
             foreach (var entry in entries.Values)
             {
-                var fields = entry.Fields;
-                if (covered.Contains(fields[0]) || IsBelowCoveredMount(fields))
+                if (covered.Contains(entry.Id) || IsBelowCoveredMount(entry))
                 {
                     continue;
                 }
 
-                var options = ParseOptions(fields[5]);
-                foreach (var option in ParseOptions(fields[entry.Separator + 3]))
+                var options = ParseOptions(entry.MountOptions);
+                foreach (var option in ParseOptions(entry.SuperblockOptions))
                 {
                     options.TryAdd(option.Key, option.Value);
                 }
 
-                var mount = CreateMount(ExpandEscapes(fields[entry.Separator + 2]),
-                    ExpandEscapes(fields[4]), fields[entry.Separator + 1], options);
+                var mount = CreateMount(entry.Source, entry.MountPoint, entry.FileSystem, options);
                 if (mount != null)
                 {
                     mounts.Add(mount);
@@ -105,20 +103,44 @@ namespace NzbDrone.Mono.Disk
 
             return mounts;
 
-            bool IsBelowCoveredMount(string[] fields)
+            bool IsBelowCoveredMount(MountInfoEntry entry)
             {
-                while (fields[0] != fields[1] && entries.TryGetValue(fields[1], out var parent))
+                while (entry.Id != entry.ParentId && entries.TryGetValue(entry.ParentId, out var parent))
                 {
-                    if (covered.Contains(fields[1]) && parent.Fields[4] != fields[4])
+                    if (covered.Contains(entry.ParentId) && parent.MountPoint != entry.MountPoint)
                     {
                         return true;
                     }
 
-                    fields = parent.Fields;
+                    entry = parent;
                 }
 
                 return false;
             }
+        }
+
+        private MountInfoEntry ParseMountInfoEntry(string line)
+        {
+            var fields = line.Split(' ');
+            if (fields.Length < 10)
+            {
+                return null;
+            }
+
+            var separator = Array.IndexOf(fields, "-", 6);
+            if (separator < 6 || fields.Length != separator + 4)
+            {
+                return null;
+            }
+
+            return new MountInfoEntry(
+                fields[0],
+                fields[1],
+                ExpandEscapes(fields[4]),
+                fields[5],
+                fields[separator + 1],
+                ExpandEscapes(fields[separator + 2]),
+                fields[separator + 3]);
         }
 
         private Dictionary<string, bool> GetFileSystems()
@@ -215,5 +237,14 @@ namespace NzbDrone.Mono.Disk
         {
             return OctalRegex.Replace(mount, match => match.Captures[0].Value.FromOctalString());
         }
+
+        private sealed record MountInfoEntry(
+            string Id,
+            string ParentId,
+            string MountPoint,
+            string MountOptions,
+            string FileSystem,
+            string Source,
+            string SuperblockOptions);
     }
 }
