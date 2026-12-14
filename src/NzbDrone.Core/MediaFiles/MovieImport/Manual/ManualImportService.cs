@@ -218,7 +218,15 @@ namespace NzbDrone.Core.MediaFiles.MovieImport.Manual
                 }
             }
 
-            if (movie == null)
+            // A folder whose name happens to match a movie may only be a grouping folder for nested
+            // movie folders (e.g. an alphabetical or collection folder). If any immediate subfolder
+            // looks like a movie folder (its name carries a year or matches a different movie), treat
+            // this folder as a container and recurse instead of assigning every descendant file to
+            // the movie matched by this folder's name. Explicit movie/download contexts are exempt
+            // since the folder was targeted at a single movie.
+            var treatAsContainerFolder = movie != null && !movieId.HasValue && downloadId.IsNullOrWhiteSpace() && ContainsMovieSubfolders(rootFolder, baseFolder, movie);
+
+            if (movie == null || treatAsContainerFolder)
             {
                 // Filter paths based on the rootFolder, so files in subfolders that should be ignored are ignored.
                 // It will lead to some extra directories being checked for files, but it saves the processing of them and is cleaner than
@@ -235,7 +243,7 @@ namespace NzbDrone.Core.MediaFiles.MovieImport.Manual
 
                 var subfolders = _diskScanService.FilterPaths(rootFolder, _diskProvider.GetDirectories(baseFolder));
 
-                var processedFiles = files.Select(file => ProcessFile(rootFolder, baseFolder, file, downloadId));
+                var processedFiles = files.Select(file => ProcessFile(rootFolder, baseFolder, file, downloadId, treatAsContainerFolder ? movie : null));
                 var processedFolders = subfolders.SelectMany(subfolder => ProcessFolder(rootFolder, subfolder, downloadId, null, filterExistingFiles));
 
                 return processedFiles.Concat(processedFolders).Where(i => i != null).ToList();
@@ -246,6 +254,40 @@ namespace NzbDrone.Core.MediaFiles.MovieImport.Manual
             var decisions = _importDecisionMaker.GetImportDecisions(movieFiles, movie, downloadClientItem, folderInfo, SceneSource(movie, baseFolder), filterExistingFiles);
 
             return decisions.Select(decision => MapItem(decision, rootFolder, downloadId, directoryInfo.Name)).ToList();
+        }
+
+        private bool ContainsMovieSubfolders(string rootFolder, string baseFolder, Movie movie)
+        {
+            var subfolders = _diskScanService.FilterPaths(rootFolder, _diskProvider.GetDirectories(baseFolder));
+
+            foreach (var subfolder in subfolders)
+            {
+                var subfolderName = new DirectoryInfo(subfolder).Name;
+                var parsedMovieInfo = Parser.Parser.ParseMovieTitle(subfolderName);
+
+                if (parsedMovieInfo != null && parsedMovieInfo.Year > 1800)
+                {
+                    return true;
+                }
+
+                Movie subfolderMovie = null;
+
+                try
+                {
+                    subfolderMovie = _parsingService.GetMovie(subfolderName);
+                }
+                catch (MultipleMoviesFoundException)
+                {
+                    return true;
+                }
+
+                if (subfolderMovie != null && subfolderMovie.Id != movie.Id)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private ManualImportItem ProcessFile(string rootFolder, string baseFolder, string file, string downloadId, Movie movie = null)

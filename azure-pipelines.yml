@@ -1155,6 +1155,8 @@ stages:
           Contents: |
             **/*_test_screenshot.png
           TargetFolder: '$(Build.ArtifactStagingDirectory)/screenshots'
+      - bash: mkdir -p "$(Build.ArtifactStagingDirectory)/screenshots"
+        displayName: Ensure screenshots folder
       - publish: $(Build.ArtifactStagingDirectory)/screenshots
         artifact: '$(osName)AutomationScreenshots'
         displayName: Publish Screenshot Bundle
