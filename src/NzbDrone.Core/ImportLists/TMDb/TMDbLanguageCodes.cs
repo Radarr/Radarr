@@ -84,5 +84,7 @@ namespace NzbDrone.Core.ImportLists.TMDb
         nb,
         [FieldOption(Hint = "Norwegian Nynorsk")]
         nn,
+        [FieldOption(Hint = "Moldovan")]
+        mo,
     }
 }

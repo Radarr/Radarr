@@ -138,5 +138,16 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = IsoLanguages.Find(isoCode);
             result.Language.Should().Be(Language.Irish);
         }
+
+        [TestCase("ro")]
+        [TestCase("rum")]
+        [TestCase("ro-RO")]
+        [TestCase("mo")]
+        [TestCase("mol")]
+        public void should_return_romanian(string isoCode)
+        {
+            var result = IsoLanguages.Find(isoCode);
+            result.Language.Should().Be(Language.Romanian);
+        }
     }
 }

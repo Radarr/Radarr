@@ -73,13 +73,14 @@ namespace NzbDrone.Core.Parser
 
         private static readonly Dictionary<string, Language> AlternateIsoCodeMappings = new()
         {
-            { "cn", Language.Chinese }
+            { "cn", Language.Chinese },
+            { "mo", Language.Romanian },
         };
 
         public static IsoLanguage Find(string isoCode)
         {
             var isoArray = isoCode.Split('-');
-            var langCode = isoArray[0].ToLower();
+            var langCode = isoArray[0].ToLowerInvariant();
 
             if (AlternateIsoCodeMappings.TryGetValue(isoCode, out var alternateLanguage))
             {
@@ -92,8 +93,8 @@ namespace NzbDrone.Core.Parser
 
                 if (isoArray.Length > 1)
                 {
-                    isoLanguages = isoLanguages.Any(l => l.CountryCode == isoArray[1].ToLower()) ?
-                        isoLanguages.Where(l => l.CountryCode == isoArray[1].ToLower()).ToList() :
+                    isoLanguages = isoLanguages.Any(l => l.CountryCode == isoArray[1].ToLowerInvariant()) ?
+                        isoLanguages.Where(l => l.CountryCode == isoArray[1].ToLowerInvariant()).ToList() :
                         isoLanguages.Where(l => string.IsNullOrEmpty(l.CountryCode)).ToList();
                 }
 
