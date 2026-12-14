@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
@@ -41,9 +42,9 @@ namespace NzbDrone.Core.ImportLists.TMDb.Popular
             var languageCode = Settings.FilterCriteria.LanguageCode;
 
             var now = DateTime.UtcNow;
-            var todaysDate = now.ToString("yyyy-MM-dd");
-            var threeMonthsAgo = now.AddMonths(-3).ToString("yyyy-MM-dd");
-            var threeMonthsFromNow = now.AddMonths(3).ToString("yyyy-MM-dd");
+            var todaysDate = now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            var threeMonthsAgo = now.AddMonths(-3).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            var threeMonthsFromNow = now.AddMonths(3).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
             var requestBuilder = RequestBuilder.Create()
                 .SetSegment("api", "3")

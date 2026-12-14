@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Net;
 using Newtonsoft.Json;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.ImportLists.Exceptions;
 using NzbDrone.Core.ImportLists.ImportListMovies;
-using NzbDrone.Core.MediaCover;
 
 namespace NzbDrone.Core.ImportLists.TMDb
 {
@@ -39,22 +39,12 @@ namespace NzbDrone.Core.ImportLists.TMDb
                 Title = movieResult.Title,
             };
 
-            if (movieResult.ReleaseDate.IsNotNullOrWhiteSpace() && DateTime.TryParse(movieResult.ReleaseDate, out var releaseDate))
+            if (movieResult.ReleaseDate.IsNotNullOrWhiteSpace() && DateTime.TryParse(movieResult.ReleaseDate, CultureInfo.InvariantCulture, out var releaseDate))
             {
                 movie.Year = releaseDate.Year;
             }
 
             return movie;
-        }
-
-        private MediaCover.MediaCover MapPosterImage(string path)
-        {
-            if (path.IsNotNullOrWhiteSpace())
-            {
-                return new MediaCover.MediaCover(MediaCoverTypes.Poster, $"https://image.tmdb.org/t/p/original{path}");
-            }
-
-            return null;
         }
 
         protected virtual bool PreProcess(ImportListResponse listResponse)
