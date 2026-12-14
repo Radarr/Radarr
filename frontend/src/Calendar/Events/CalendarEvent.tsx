@@ -74,7 +74,7 @@ function CalendarEvent({
   const eventTypes = useMemo(() => {
     const momentDate = moment(date);
 
-    const types = [];
+    const types: string[] = [];
 
     if (
       showCinemaRelease &&
