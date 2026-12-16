@@ -45,6 +45,7 @@ function MovieSearchResult(props: MovieSearchResultProps) {
         size={250}
         lazy={false}
         overflow={true}
+        title={title}
       />
 
       <div className={styles.titles}>

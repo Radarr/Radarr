@@ -111,6 +111,7 @@ class AddNewMovieSearchResult extends Component {
               <div>
                 <div className={styles.posterContainer}>
                   <MoviePoster
+                    title={title}
                     className={styles.poster}
                     style={elementStyle}
                     images={images}
