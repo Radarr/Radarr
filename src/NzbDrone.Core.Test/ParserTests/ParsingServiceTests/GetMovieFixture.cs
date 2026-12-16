@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Movies;
@@ -30,6 +31,19 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             Mocker.GetMock<IMovieService>()
                 .Verify(s => s.FindByTitle(Parser.Parser.ParseMovieTitle(title, false).MovieTitles, It.IsAny<int>(), It.IsAny<List<string>>(), null), Times.Once());
+        }
+
+        [TestCase("AEW.Worlds.End.2025.PPV.1080p.WEB.h264-HEEL")]
+        [TestCase("AEW Worlds End 2025 (2025)")]
+        public void should_find_movie_whose_title_ends_in_its_year(string title)
+        {
+            var movie = new Movie { Title = "AEW Worlds End 2025" };
+
+            Mocker.GetMock<IMovieService>()
+                  .Setup(s => s.FindByTitle(It.Is<List<string>>(t => t.Contains("AEW Worlds End 2025")), 2025, It.IsAny<List<string>>(), It.IsAny<List<Movie>>()))
+                  .Returns(movie);
+
+            Subject.GetMovie(title).Should().Be(movie);
         }
 
         /*[Test]
