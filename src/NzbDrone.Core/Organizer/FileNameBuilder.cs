@@ -13,6 +13,7 @@ using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Movies;
+using NzbDrone.Core.Movies.Collections;
 using NzbDrone.Core.Movies.Translations;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Qualities;
@@ -37,6 +38,7 @@ namespace NzbDrone.Core.Organizer
         private readonly IMovieTranslationService _movieTranslationService;
         private readonly ICustomFormatCalculationService _formatCalculator;
         private readonly Logger _logger;
+        private readonly IMovieCollectionRepository _movieCollectionRepository;
 
         private static readonly Regex TitleRegex = new Regex(@"(?<tag>\{(?<prefix>[-{ ._\[(]*)(?:imdb(?:id)?-|edition-))?\{(?<prefix>[-{ ._\[(]*)(?<token>(?:[a-z0-9]+)(?:(?<separator>[- ._]+)(?:[a-z0-9]+))?)(?::(?<customFormat>[ ,a-z0-9|+-]+(?<![- ])))?(?<suffix>[-} ._)\]]*)\}",
                                                              RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
@@ -92,6 +94,7 @@ namespace NzbDrone.Core.Organizer
                                IQualityDefinitionService qualityDefinitionService,
                                IUpdateMediaInfo mediaInfoUpdater,
                                IMovieTranslationService movieTranslationService,
+                               IMovieCollectionRepository movieCollectionRepository,
                                ICustomFormatCalculationService formatCalculator,
                                Logger logger)
         {
@@ -99,6 +102,7 @@ namespace NzbDrone.Core.Organizer
             _qualityDefinitionService = qualityDefinitionService;
             _mediaInfoUpdater = mediaInfoUpdater;
             _movieTranslationService = movieTranslationService;
+            _movieCollectionRepository = movieCollectionRepository;
             _formatCalculator = formatCalculator;
             _logger = logger;
         }
@@ -278,9 +282,9 @@ namespace NzbDrone.Core.Organizer
             tokenHandlers["{Movie CleanOriginalTitle}"] = m => Truncate(CleanTitle(movie.MovieMetadata.Value.OriginalTitle ?? string.Empty), m.CustomFormat);
 
             tokenHandlers["{Movie Certification}"] = m => movie.MovieMetadata.Value.Certification ?? string.Empty;
-            tokenHandlers["{Movie Collection}"] = m => Truncate(movie.MovieMetadata.Value.CollectionTitle, m.CustomFormat) ?? string.Empty;
-            tokenHandlers["{Movie CollectionThe}"] = m => Truncate(TitleThe(movie.MovieMetadata.Value.CollectionTitle), m.CustomFormat) ?? string.Empty;
-            tokenHandlers["{Movie CleanCollectionThe}"] = m => Truncate(CleanTitleThe(movie.MovieMetadata.Value.CollectionTitle), m.CustomFormat) ?? string.Empty;
+            tokenHandlers["{Movie Collection}"] = m => Truncate(GetLanguageCollectionTitle(movie, m.CustomFormat), m.CustomFormat) ?? string.Empty;
+            tokenHandlers["{Movie CollectionThe}"] = m => Truncate(TitleThe(GetLanguageCollectionTitle(movie, m.CustomFormat)), m.CustomFormat) ?? string.Empty;
+            tokenHandlers["{Movie CleanCollectionThe}"] = m => Truncate(CleanTitleThe(GetLanguageCollectionTitle(movie, m.CustomFormat)), m.CustomFormat) ?? string.Empty;
         }
 
         private string GetLanguageTitle(Movie movie, string isoCodes)
@@ -308,6 +312,44 @@ namespace NzbDrone.Core.Organizer
             }
 
             return movie.Title;
+        }
+
+        private string GetLanguageCollectionTitle(Movie movie, string isoCodes)
+        {
+            var metadata = movie.MovieMetadata.Value;
+            var fallbackTitle = metadata.CollectionTitle;
+
+            if (metadata.CollectionTmdbId <= 0 || isoCodes.IsNullOrWhiteSpace())
+            {
+                return fallbackTitle;
+            }
+
+            var collection = _movieCollectionRepository.GetByTmdbId(metadata.CollectionTmdbId);
+
+            if (collection?.Translations == null)
+            {
+                return fallbackTitle;
+            }
+
+            foreach (var isoCode in isoCodes.Split('|'))
+            {
+                var language = IsoLanguages.Find(isoCode.ToLowerInvariant())?.Language;
+
+                if (language == null)
+                {
+                    continue;
+                }
+
+                var translation = collection.Translations
+                    .FirstOrDefault(x => x.Language == language);
+
+                if (!string.IsNullOrWhiteSpace(translation?.Title))
+                {
+                    return translation.Title;
+                }
+            }
+
+            return fallbackTitle;
         }
 
         private void AddEditionTagsTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, MovieFile movieFile)
