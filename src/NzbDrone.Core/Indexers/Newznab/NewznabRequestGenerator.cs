@@ -171,6 +171,29 @@ namespace NzbDrone.Core.Indexers.Newznab
                         "search",
                         $"&q={NewsnabifyTitle(searchQuery)}"));
                 }
+
+                // Search the premiere year only if the previous tiers returned no releases.
+                // Limit the fallback to one title to avoid repeating all translated-title queries.
+                var metadata = searchCriteria.Movie.MovieMetadata.Value;
+                var secondaryYear = metadata.SecondaryYear;
+
+                if (!Settings.RemoveYear && secondaryYear > 0 && secondaryYear != metadata.Year)
+                {
+                    var title = metadata.OriginalTitle.IsNotNullOrWhiteSpace() ? metadata.OriginalTitle : metadata.Title;
+
+                    if (title.IsNotNullOrWhiteSpace())
+                    {
+                        var queryTitle = TextSearchEngine == "raw" ? title : SearchCriteriaBase.GetCleanSceneTitle(title);
+
+                        if (queryTitle.IsNotNullOrWhiteSpace())
+                        {
+                            chain.AddTier(GetPagedRequests(MaxPages,
+                                Settings.Categories,
+                                "search",
+                                $"&q={NewsnabifyTitle($"{queryTitle} {secondaryYear}")}"));
+                        }
+                    }
+                }
             }
         }
 

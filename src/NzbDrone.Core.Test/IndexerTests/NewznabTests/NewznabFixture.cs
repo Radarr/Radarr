@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -8,6 +9,7 @@ using NUnit.Framework;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Indexers.Newznab;
+using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
@@ -63,6 +65,41 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             releaseInfo.Indexer.Should().Be(Subject.Definition.Name);
             releaseInfo.PublishDate.Should().Be(DateTime.Parse("2012/02/27 16:09:39"));
             releaseInfo.Size.Should().Be(1183105773);
+        }
+
+        [TestCase("imdbid=1234567", 1)]
+        [TestCase("q=Example%20Film%202024", 2)]
+        [TestCase("q=Example%20Film%202023", 3)]
+        public async Task should_only_fetch_secondary_year_after_empty_previous_tiers(string successfulQuery, int expectedRequests)
+        {
+            const string emptyFeed = "<rss version='2.0'><channel/></rss>";
+            const string populatedFeed = "<rss version='2.0'><channel><item><title>Example Film</title><guid>example</guid><pubDate>Sat, 01 Jan 2022 12:00:00 GMT</pubDate><enclosure url='http://indexer.local/example.nzb' length='12345' type='application/x-nzb'/></item></channel></rss>";
+
+            var movie = new Movies.Movie { Title = "Example Film", ImdbId = "tt1234567", Year = 2024 };
+            movie.MovieMetadata.Value.SecondaryYear = 2023;
+            movie.MovieMetadata.Value.OriginalTitle = "Example Film";
+
+            var criteria = new MovieSearchCriteria
+            {
+                Movie = movie,
+                SceneTitles = new List<string> { "Example Film" }
+            };
+
+            var queries = new List<string>();
+            Mocker.GetMock<IHttpClient>()
+                .Setup(o => o.ExecuteAsync(It.IsAny<HttpRequest>()))
+                .Returns<HttpRequest>(r =>
+                {
+                    queries.Add(r.Url.Query);
+                    var feed = r.Url.Query.Contains(successfulQuery) ? populatedFeed : emptyFeed;
+                    return Task.FromResult(new HttpResponse(r, new HttpHeader(), feed));
+                });
+
+            var releases = await Subject.Fetch(criteria);
+
+            releases.Should().ContainSingle();
+            queries.Should().HaveCount(expectedRequests);
+            queries.Last().Should().Contain(successfulQuery);
         }
 
         [Test]
