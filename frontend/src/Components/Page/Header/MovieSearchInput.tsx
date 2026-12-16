@@ -123,7 +123,7 @@ function createMoviesSelector() {
 }
 
 function MovieSearchInput() {
-  const movies = useSelector(createMoviesSelector());
+  const movies = useSelector(useMemo(() => createMoviesSelector(), []));
   const dispatch = useDispatch();
   const { bindShortcut, unbindShortcut } = useKeyboardShortcuts();
 
