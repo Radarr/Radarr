@@ -524,7 +524,22 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
 
                 var httpResponse = _httpClient.Get<List<MovieResource>>(request);
 
-                return httpResponse.Resource.SelectList(MapSearchResult);
+                var resources = httpResponse.Resource;
+
+                // The search can rank an older movie with the same title first (Halloween (2018) -> Halloween (1978)),
+                // so an exact title and year match goes to the top.
+                if (yearTerm.IsNotNullOrWhiteSpace())
+                {
+                    var cleanTitle = parserResult.PrimaryMovieTitle.CleanMovieTitle();
+                    var exactMatch = resources.FirstOrDefault(r => r.Year == parserResult.Year && r.Title.CleanMovieTitle() == cleanTitle);
+
+                    if (exactMatch != null)
+                    {
+                        resources = resources.OrderByDescending(r => r == exactMatch).ToList();
+                    }
+                }
+
+                return resources.SelectList(MapSearchResult);
             }
             catch (HttpException ex)
             {
