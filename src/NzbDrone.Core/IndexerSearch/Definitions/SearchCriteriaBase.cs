@@ -9,6 +9,8 @@ namespace NzbDrone.Core.IndexerSearch.Definitions
 {
     public abstract class SearchCriteriaBase
     {
+        // Apostrophe of an elision, e.g. l'arche, d'Azkaban, qu'on (but not White's, Don't or C'mon)
+        private static readonly Regex ElisionApostrophe = new Regex(@"(?<=\b(?:[cdjlmnst]|\w*qu))['\u0060\u00B4\u2018\u2019](?=[aeiouyh\u00C0-\u017F])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex SpecialCharacter = new Regex(@"['.\u0060\u00B4\u2018\u2019]", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex NonWord = new Regex(@"[\W]", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex BeginningThe = new Regex(@"^the\s", RegexOptions.IgnoreCase | RegexOptions.Compiled);
@@ -28,6 +30,7 @@ namespace NzbDrone.Core.IndexerSearch.Definitions
             var cleanTitle = BeginningThe.Replace(title, string.Empty);
 
             cleanTitle = cleanTitle.Replace("&", "and");
+            cleanTitle = ElisionApostrophe.Replace(cleanTitle, " ");
             cleanTitle = SpecialCharacter.Replace(cleanTitle, "");
             cleanTitle = NonWord.Replace(cleanTitle, "+");
 

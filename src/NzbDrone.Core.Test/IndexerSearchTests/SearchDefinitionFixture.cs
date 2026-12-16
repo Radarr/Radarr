@@ -24,5 +24,31 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             Subject.SceneTitles = new List<string> { input };
             Subject.CleanSceneTitles.First().Should().Be(expected);
         }
+
+        [TestCase("Les Aventuriers de l'arche perdue", "Les+Aventuriers+de+l+arche+perdue")]
+        [TestCase("Les Aventuriers de l`arche perdue", "Les+Aventuriers+de+l+arche+perdue")]
+        [TestCase("Les Aventuriers de l\u00b4arche perdue", "Les+Aventuriers+de+l+arche+perdue")]
+        [TestCase("Les Aventuriers de l\u2018arche perdue", "Les+Aventuriers+de+l+arche+perdue")]
+        [TestCase("Les Aventuriers de l\u2019arche perdue", "Les+Aventuriers+de+l+arche+perdue")]
+        [TestCase("Harry Potter et le Prisonnier d'Azkaban", "Harry+Potter+et+le+Prisonnier+d+Azkaban")]
+        [TestCase("Moi qui t'aimais", "Moi+qui+t+aimais")]
+        [TestCase("Qu'est-ce qu'on a fait au Bon Dieu ?", "Qu+est+ce+qu+on+a+fait+au+Bon+Dieu")]
+        [TestCase("Jusqu'\u00e0 la garde", "Jusqu+a+la+garde")]
+        [TestCase("L'\u00c9t\u00e9 meurtrier", "L+Ete+meurtrier")]
+        public void should_replace_elision_apostrophe_with_space(string input, string expected)
+        {
+            Subject.SceneTitles = new List<string> { input };
+            Subject.CleanSceneTitles.First().Should().Be(expected);
+        }
+
+        [TestCase("Pan's Labyrinth", "Pans+Labyrinth")]
+        [TestCase("Don't Look Up", "Dont+Look+Up")]
+        [TestCase("C'mon C'mon", "Cmon+Cmon")]
+        [TestCase("Rock'n Roll", "Rockn+Roll")]
+        public void should_remove_apostrophe_when_not_an_elision(string input, string expected)
+        {
+            Subject.SceneTitles = new List<string> { input };
+            Subject.CleanSceneTitles.First().Should().Be(expected);
+        }
     }
 }
