@@ -85,8 +85,17 @@ namespace NzbDrone.Common.Disk
                 if (sourceMount != null && targetMount != null && sourceMount.RootDirectory == targetMount.RootDirectory)
                 {
                     _logger.Debug("Rename Directory [{0}] > [{1}]", sourcePath, targetPath);
-                    _diskProvider.MoveFolder(sourcePath, targetPath);
-                    return mode;
+
+                    try
+                    {
+                        _diskProvider.MoveFolder(sourcePath, targetPath);
+                        return mode;
+                    }
+                    catch (IOException ex)
+                    {
+                        // Paths on one mount can still be on different filesystems (e.g. Btrfs subvolumes), where rename fails with EXDEV
+                        _logger.Debug(ex, "Rename Directory [{0}] > [{1}] failed, falling back to copy and delete", sourcePath, targetPath);
+                    }
                 }
             }
 
