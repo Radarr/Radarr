@@ -1,15 +1,18 @@
 import { connect } from 'react-redux';
 import { createSelector } from 'reselect';
 import { setListMovieOption, setListMovieOverviewOption } from 'Store/Actions/discoverMovieActions';
+import selectShowRatings from 'Store/Selectors/selectShowRatings';
 import DiscoverMovieOverviewOptionsModalContent from './DiscoverMovieOverviewOptionsModalContent';
 
 function createMapStateToProps() {
   return createSelector(
     (state) => state.discoverMovie,
-    (discoverMovie) => {
+    selectShowRatings,
+    (discoverMovie, showRatings) => {
       return {
         ...discoverMovie.options,
-        ...discoverMovie.overviewOptions
+        ...discoverMovie.overviewOptions,
+        showRatings
       };
     }
   );

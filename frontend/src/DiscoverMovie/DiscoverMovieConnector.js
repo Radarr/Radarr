@@ -11,6 +11,7 @@ import scrollPositions from 'Store/scrollPositions';
 import createCommandExecutingSelector from 'Store/Selectors/createCommandExecutingSelector';
 import createDimensionsSelector from 'Store/Selectors/createDimensionsSelector';
 import createDiscoverMovieClientSideCollectionItemsSelector from 'Store/Selectors/createDiscoverMovieClientSideCollectionItemsSelector';
+import selectShowRatings from 'Store/Selectors/selectShowRatings';
 import { registerPagePopulator, unregisterPagePopulator } from 'Utilities/pagePopulator';
 import DiscoverMovie from './DiscoverMovie';
 
@@ -20,17 +21,20 @@ function createMapStateToProps() {
     createDiscoverMovieClientSideCollectionItemsSelector('discoverMovie'),
     createCommandExecutingSelector(commandNames.IMPORT_LIST_SYNC),
     createDimensionsSelector(),
+    selectShowRatings,
     (
       discoverMovie,
       movies,
       isSyncingLists,
-      dimensionsState
+      dimensionsState,
+      showRatings
     ) => {
       return {
         ...discoverMovie.options,
         ...movies,
         isSyncingLists,
-        isSmallScreen: dimensionsState.isSmallScreen
+        isSmallScreen: dimensionsState.isSmallScreen,
+        showRatings
       };
     }
   );

@@ -137,6 +137,7 @@ class DiscoverMoviePosterOptionsModalContent extends Component {
 
   render() {
     const {
+      showRatings,
       onModalClose
     } = this.props;
 
@@ -220,53 +221,57 @@ class DiscoverMoviePosterOptionsModalContent extends Component {
               />
             </FormGroup>
 
-            <FormGroup>
-              <FormLabel>{translate('ShowTmdbRating')}</FormLabel>
+            {showRatings ? (
+              <>
+                <FormGroup>
+                  <FormLabel>{translate('ShowTmdbRating')}</FormLabel>
 
-              <FormInputGroup
-                type={inputTypes.CHECK}
-                name="showTmdbRating"
-                value={showTmdbRating}
-                helpText={translate('ShowTmdbRatingHelpText')}
-                onChange={this.onChangePosterOption}
-              />
-            </FormGroup>
+                  <FormInputGroup
+                    type={inputTypes.CHECK}
+                    name="showTmdbRating"
+                    value={showTmdbRating}
+                    helpText={translate('ShowTmdbRatingHelpText')}
+                    onChange={this.onChangePosterOption}
+                  />
+                </FormGroup>
 
-            <FormGroup>
-              <FormLabel>{translate('ShowImdbRating')}</FormLabel>
+                <FormGroup>
+                  <FormLabel>{translate('ShowImdbRating')}</FormLabel>
 
-              <FormInputGroup
-                type={inputTypes.CHECK}
-                name="showImdbRating"
-                value={showImdbRating}
-                helpText={translate('ShowImdbRatingHelpText')}
-                onChange={this.onChangePosterOption}
-              />
-            </FormGroup>
+                  <FormInputGroup
+                    type={inputTypes.CHECK}
+                    name="showImdbRating"
+                    value={showImdbRating}
+                    helpText={translate('ShowImdbRatingHelpText')}
+                    onChange={this.onChangePosterOption}
+                  />
+                </FormGroup>
 
-            <FormGroup>
-              <FormLabel>{translate('ShowRottenTomatoesRating')}</FormLabel>
+                <FormGroup>
+                  <FormLabel>{translate('ShowRottenTomatoesRating')}</FormLabel>
 
-              <FormInputGroup
-                type={inputTypes.CHECK}
-                name="showRottenTomatoesRating"
-                value={showRottenTomatoesRating}
-                helpText={translate('ShowRottenTomatoesRatingHelpText')}
-                onChange={this.onChangePosterOption}
-              />
-            </FormGroup>
+                  <FormInputGroup
+                    type={inputTypes.CHECK}
+                    name="showRottenTomatoesRating"
+                    value={showRottenTomatoesRating}
+                    helpText={translate('ShowRottenTomatoesRatingHelpText')}
+                    onChange={this.onChangePosterOption}
+                  />
+                </FormGroup>
 
-            <FormGroup>
-              <FormLabel>{translate('ShowTraktRating')}</FormLabel>
+                <FormGroup>
+                  <FormLabel>{translate('ShowTraktRating')}</FormLabel>
 
-              <FormInputGroup
-                type={inputTypes.CHECK}
-                name="showTraktRating"
-                value={showTraktRating}
-                helpText={translate('ShowTraktRatingPosterHelpText')}
-                onChange={this.onChangePosterOption}
-              />
-            </FormGroup>
+                  <FormInputGroup
+                    type={inputTypes.CHECK}
+                    name="showTraktRating"
+                    value={showTraktRating}
+                    helpText={translate('ShowTraktRatingPosterHelpText')}
+                    onChange={this.onChangePosterOption}
+                  />
+                </FormGroup>
+              </>
+            ) : null}
           </Form>
         </ModalBody>
 
@@ -294,6 +299,7 @@ DiscoverMoviePosterOptionsModalContent.propTypes = {
   includePopular: PropTypes.bool.isRequired,
   onChangePosterOption: PropTypes.func.isRequired,
   onChangeOption: PropTypes.func.isRequired,
+  showRatings: PropTypes.bool.isRequired,
   onModalClose: PropTypes.func.isRequired
 };
 

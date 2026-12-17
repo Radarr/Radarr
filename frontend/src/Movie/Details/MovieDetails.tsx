@@ -32,6 +32,7 @@ import Tooltip from 'Components/Tooltip/Tooltip';
 import TraktRating from 'Components/TraktRating';
 import useMeasure from 'Helpers/Hooks/useMeasure';
 import usePrevious from 'Helpers/Hooks/usePrevious';
+import useShowRatings from 'Helpers/Hooks/useShowRatings';
 import {
   icons,
   kinds,
@@ -172,6 +173,7 @@ function MovieDetails({ movieId }: MovieDetailsProps) {
     createMovieCreditsSelector()
   );
   const { movieRuntimeFormat } = useSelector(createUISettingsSelector());
+  const showRatings = useShowRatings();
   const isSidebarVisible = useSelector(
     (state: AppState) => state.app.isSidebarVisible
   );
@@ -761,28 +763,30 @@ function MovieDetails({ movieId }: MovieDetailsProps) {
                 </div>
               </div>
 
-              <div className={styles.details}>
-                {ratings.tmdb ? (
-                  <span className={styles.rating}>
-                    <TmdbRating ratings={ratings} iconSize={20} />
-                  </span>
-                ) : null}
-                {ratings.imdb ? (
-                  <span className={styles.rating}>
-                    <ImdbRating ratings={ratings} iconSize={20} />
-                  </span>
-                ) : null}
-                {ratings.rottenTomatoes ? (
-                  <span className={styles.rating}>
-                    <RottenTomatoRating ratings={ratings} iconSize={20} />
-                  </span>
-                ) : null}
-                {ratings.trakt ? (
-                  <span className={styles.rating}>
-                    <TraktRating ratings={ratings} iconSize={20} />
-                  </span>
-                ) : null}
-              </div>
+              {showRatings ? (
+                <div className={styles.details}>
+                  {ratings.tmdb ? (
+                    <span className={styles.rating}>
+                      <TmdbRating ratings={ratings} iconSize={20} />
+                    </span>
+                  ) : null}
+                  {ratings.imdb ? (
+                    <span className={styles.rating}>
+                      <ImdbRating ratings={ratings} iconSize={20} />
+                    </span>
+                  ) : null}
+                  {ratings.rottenTomatoes ? (
+                    <span className={styles.rating}>
+                      <RottenTomatoRating ratings={ratings} iconSize={20} />
+                    </span>
+                  ) : null}
+                  {ratings.trakt ? (
+                    <span className={styles.rating}>
+                      <TraktRating ratings={ratings} iconSize={20} />
+                    </span>
+                  ) : null}
+                </div>
+              ) : null}
 
               <div>
                 <InfoLabel

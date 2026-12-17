@@ -149,6 +149,7 @@ class DiscoverMovieOverviewOptionsModalContent extends Component {
 
   render() {
     const {
+      showRatings,
       onModalClose
     } = this.props;
 
@@ -255,38 +256,42 @@ class DiscoverMovieOverviewOptionsModalContent extends Component {
               />
             </FormGroup>
 
-            <FormGroup>
-              <FormLabel>{translate('ShowTmdbRating')}</FormLabel>
+            {showRatings ? (
+              <>
+                <FormGroup>
+                  <FormLabel>{translate('ShowTmdbRating')}</FormLabel>
 
-              <FormInputGroup
-                type={inputTypes.CHECK}
-                name="showTmdbRating"
-                value={showTmdbRating}
-                onChange={this.onChangeOverviewOption}
-              />
-            </FormGroup>
+                  <FormInputGroup
+                    type={inputTypes.CHECK}
+                    name="showTmdbRating"
+                    value={showTmdbRating}
+                    onChange={this.onChangeOverviewOption}
+                  />
+                </FormGroup>
 
-            <FormGroup>
-              <FormLabel>{translate('ShowImdbRating')}</FormLabel>
+                <FormGroup>
+                  <FormLabel>{translate('ShowImdbRating')}</FormLabel>
 
-              <FormInputGroup
-                type={inputTypes.CHECK}
-                name="showImdbRating"
-                value={showImdbRating}
-                onChange={this.onChangeOverviewOption}
-              />
-            </FormGroup>
+                  <FormInputGroup
+                    type={inputTypes.CHECK}
+                    name="showImdbRating"
+                    value={showImdbRating}
+                    onChange={this.onChangeOverviewOption}
+                  />
+                </FormGroup>
 
-            <FormGroup>
-              <FormLabel>{translate('ShowRottenTomatoesRating')}</FormLabel>
+                <FormGroup>
+                  <FormLabel>{translate('ShowRottenTomatoesRating')}</FormLabel>
 
-              <FormInputGroup
-                type={inputTypes.CHECK}
-                name="showRottenTomatoesRating"
-                value={showRottenTomatoesRating}
-                onChange={this.onChangeOverviewOption}
-              />
-            </FormGroup>
+                  <FormInputGroup
+                    type={inputTypes.CHECK}
+                    name="showRottenTomatoesRating"
+                    value={showRottenTomatoesRating}
+                    onChange={this.onChangeOverviewOption}
+                  />
+                </FormGroup>
+              </>
+            ) : null}
 
             <FormGroup>
               <FormLabel>{translate('ShowCertification')}</FormLabel>
@@ -327,6 +332,7 @@ DiscoverMovieOverviewOptionsModalContent.propTypes = {
   includePopular: PropTypes.bool.isRequired,
   onChangeOverviewOption: PropTypes.func.isRequired,
   onChangeOption: PropTypes.func.isRequired,
+  showRatings: PropTypes.bool.isRequired,
   onModalClose: PropTypes.func.isRequired
 };
 
