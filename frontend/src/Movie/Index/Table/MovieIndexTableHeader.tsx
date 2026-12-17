@@ -8,6 +8,7 @@ import TableOptionsModalWrapper from 'Components/Table/TableOptions/TableOptions
 import VirtualTableHeader from 'Components/Table/VirtualTableHeader';
 import VirtualTableHeaderCell from 'Components/Table/VirtualTableHeaderCell';
 import VirtualTableSelectAllHeaderCell from 'Components/Table/VirtualTableSelectAllHeaderCell';
+import useShowRatings from 'Helpers/Hooks/useShowRatings';
 import { icons } from 'Helpers/Props';
 import { SortDirection } from 'Helpers/Props/sortDirections';
 import {
@@ -15,6 +16,10 @@ import {
   setMovieTableOption,
 } from 'Store/Actions/movieIndexActions';
 import { CheckInputChanged } from 'typings/inputs';
+import {
+  getHiddenRatingKeys,
+  isHiddenRatingKey,
+} from 'Utilities/Movie/ratings';
 import MovieIndexTableOptions from './MovieIndexTableOptions';
 import styles from './MovieIndexTableHeader.css';
 
@@ -27,6 +32,7 @@ interface MovieIndexTableHeaderProps {
 
 function MovieIndexTableHeader(props: MovieIndexTableHeaderProps) {
   const { columns, sortKey, sortDirection, isSelectMode } = props;
+  const showRatings = useShowRatings();
   const dispatch = useDispatch();
   const [selectState, selectDispatch] = useSelect();
 
@@ -66,7 +72,7 @@ function MovieIndexTableHeader(props: MovieIndexTableHeaderProps) {
       {columns.map((column) => {
         const { name, label, isSortable, isVisible } = column;
 
-        if (!isVisible) {
+        if (!isVisible || isHiddenRatingKey(name, showRatings)) {
           return null;
         }
 
@@ -80,6 +86,7 @@ function MovieIndexTableHeader(props: MovieIndexTableHeaderProps) {
             >
               <TableOptionsModalWrapper
                 columns={columns}
+                hiddenColumns={getHiddenRatingKeys(showRatings)}
                 optionsComponent={MovieIndexTableOptions}
                 onTableOptionChange={onTableOptionChange}
               >

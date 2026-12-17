@@ -13,6 +13,7 @@ import PageToolbarSeparator from 'Components/Page/Toolbar/PageToolbarSeparator';
 import TableOptionsModalWrapper from 'Components/Table/TableOptions/TableOptionsModalWrapper';
 import { align, icons, kinds, sortDirections } from 'Helpers/Props';
 import styles from 'Movie/Index/MovieIndex.css';
+import { getHiddenRatingKeys } from 'Utilities/Movie/ratings';
 import hasDifferentItemsOrOrder from 'Utilities/Object/hasDifferentItemsOrOrder';
 import translate from 'Utilities/String/translate';
 import getSelectedIds from 'Utilities/Table/getSelectedIds';
@@ -263,6 +264,7 @@ class DiscoverMovie extends Component {
       onScroll,
       onAddMoviesPress,
       isSyncingLists,
+      showRatings,
       ...otherProps
     } = this.props;
 
@@ -310,6 +312,7 @@ class DiscoverMovie extends Component {
                 <TableOptionsModalWrapper
                   {...otherProps}
                   columns={columns}
+                  hiddenColumns={getHiddenRatingKeys(showRatings)}
                   optionsComponent={DiscoverMovieTableOptionsConnector}
                 >
                   <PageToolbarButton
@@ -351,6 +354,7 @@ class DiscoverMovie extends Component {
             <DiscoverMovieSortMenu
               sortKey={sortKey}
               sortDirection={sortDirection}
+              showRatings={showRatings}
               isDisabled={hasNoMovie}
               onSortSelect={onSortSelect}
             />
@@ -462,6 +466,7 @@ DiscoverMovie.propTypes = {
   includePopular: PropTypes.bool.isRequired,
   isSyncingLists: PropTypes.bool.isRequired,
   isSmallScreen: PropTypes.bool.isRequired,
+  showRatings: PropTypes.bool.isRequired,
   onSortSelect: PropTypes.func.isRequired,
   onFilterSelect: PropTypes.func.isRequired,
   onViewSelect: PropTypes.func.isRequired,

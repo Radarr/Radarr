@@ -110,6 +110,7 @@ class TableOptionsModal extends Component {
     const {
       isOpen,
       columns,
+      hiddenColumns,
       canModifyColumns,
       optionsComponent: OptionsComponent,
       onTableOptionChange,
@@ -188,6 +189,10 @@ class TableOptionsModal extends Component {
                                     isModifiable
                                   } = column;
 
+                                  if (hiddenColumns.includes(name)) {
+                                    return null;
+                                  }
+
                                   if (isModifiable !== false) {
                                     return (
                                       <TableOptionsColumnDragSource
@@ -248,6 +253,7 @@ class TableOptionsModal extends Component {
 TableOptionsModal.propTypes = {
   isOpen: PropTypes.bool.isRequired,
   columns: PropTypes.arrayOf(PropTypes.object).isRequired,
+  hiddenColumns: PropTypes.arrayOf(PropTypes.string),
   pageSize: PropTypes.number,
   maxPageSize: PropTypes.number,
   canModifyColumns: PropTypes.bool.isRequired,
@@ -257,6 +263,7 @@ TableOptionsModal.propTypes = {
 };
 
 TableOptionsModal.defaultProps = {
+  hiddenColumns: [],
   canModifyColumns: true
 };
 

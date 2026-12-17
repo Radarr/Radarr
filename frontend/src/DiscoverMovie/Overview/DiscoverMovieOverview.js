@@ -308,6 +308,7 @@ DiscoverMovieOverview.propTypes = {
   shortDateFormat: PropTypes.string.isRequired,
   longDateFormat: PropTypes.string.isRequired,
   timeFormat: PropTypes.string.isRequired,
+  showRatings: PropTypes.bool.isRequired,
   isSmallScreen: PropTypes.bool.isRequired,
   isExisting: PropTypes.bool.isRequired,
   isExcluded: PropTypes.bool.isRequired,

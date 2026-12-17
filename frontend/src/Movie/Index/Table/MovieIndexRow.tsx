@@ -15,6 +15,7 @@ import Column from 'Components/Table/Column';
 import TmdbRating from 'Components/TmdbRating';
 import Tooltip from 'Components/Tooltip/Tooltip';
 import TraktRating from 'Components/TraktRating';
+import useShowRatings from 'Helpers/Hooks/useShowRatings';
 import { icons, kinds } from 'Helpers/Props';
 import DeleteMovieModal from 'Movie/Delete/DeleteMovieModal';
 import MovieDetailsLinks from 'Movie/Details/MovieDetailsLinks';
@@ -27,6 +28,7 @@ import { executeCommand } from 'Store/Actions/commandActions';
 import createUISettingsSelector from 'Store/Selectors/createUISettingsSelector';
 import { SelectStateInputProps } from 'typings/props';
 import formatRuntime from 'Utilities/Date/formatRuntime';
+import { isHiddenRatingKey } from 'Utilities/Movie/ratings';
 import formatBytes from 'Utilities/Number/formatBytes';
 import firstCharToUpper from 'Utilities/String/firstCharToUpper';
 import translate from 'Utilities/String/translate';
@@ -51,6 +53,7 @@ function MovieIndexRow(props: MovieIndexRowProps) {
   const { showSearchAction } = useSelector(selectTableOptions);
 
   const { movieRuntimeFormat } = useSelector(createUISettingsSelector());
+  const showRatings = useShowRatings();
 
   const {
     monitored,
@@ -158,7 +161,7 @@ function MovieIndexRow(props: MovieIndexRowProps) {
       {columns.map((column) => {
         const { name, isVisible } = column;
 
-        if (!isVisible) {
+        if (!isVisible || isHiddenRatingKey(name, showRatings)) {
           return null;
         }
 

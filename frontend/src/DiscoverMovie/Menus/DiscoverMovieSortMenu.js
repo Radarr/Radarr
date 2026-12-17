@@ -11,6 +11,7 @@ function DiscoverMovieSortMenu(props) {
     sortKey,
     sortDirection,
     isDisabled,
+    showRatings,
     onSortSelect
   } = props;
 
@@ -92,41 +93,45 @@ function DiscoverMovieSortMenu(props) {
           {translate('Runtime')}
         </SortMenuItem>
 
-        <SortMenuItem
-          name="tmdbRating"
-          sortKey={sortKey}
-          sortDirection={sortDirection}
-          onPress={onSortSelect}
-        >
-          {translate('TmdbRating')}
-        </SortMenuItem>
+        {showRatings ? (
+          <>
+            <SortMenuItem
+              name="tmdbRating"
+              sortKey={sortKey}
+              sortDirection={sortDirection}
+              onPress={onSortSelect}
+            >
+              {translate('TmdbRating')}
+            </SortMenuItem>
 
-        <SortMenuItem
-          name="imdbRating"
-          sortKey={sortKey}
-          sortDirection={sortDirection}
-          onPress={onSortSelect}
-        >
-          {translate('ImdbRating')}
-        </SortMenuItem>
+            <SortMenuItem
+              name="imdbRating"
+              sortKey={sortKey}
+              sortDirection={sortDirection}
+              onPress={onSortSelect}
+            >
+              {translate('ImdbRating')}
+            </SortMenuItem>
 
-        <SortMenuItem
-          name="rottenTomatoesRating"
-          sortKey={sortKey}
-          sortDirection={sortDirection}
-          onPress={onSortSelect}
-        >
-          {translate('RottenTomatoesRating')}
-        </SortMenuItem>
+            <SortMenuItem
+              name="rottenTomatoesRating"
+              sortKey={sortKey}
+              sortDirection={sortDirection}
+              onPress={onSortSelect}
+            >
+              {translate('RottenTomatoesRating')}
+            </SortMenuItem>
 
-        <SortMenuItem
-          name="traktRating"
-          sortKey={sortKey}
-          sortDirection={sortDirection}
-          onPress={onSortSelect}
-        >
-          {translate('TraktRating')}
-        </SortMenuItem>
+            <SortMenuItem
+              name="traktRating"
+              sortKey={sortKey}
+              sortDirection={sortDirection}
+              onPress={onSortSelect}
+            >
+              {translate('TraktRating')}
+            </SortMenuItem>
+          </>
+        ) : null}
 
         <SortMenuItem
           name="popularity"
@@ -153,6 +158,7 @@ function DiscoverMovieSortMenu(props) {
 DiscoverMovieSortMenu.propTypes = {
   sortKey: PropTypes.string,
   sortDirection: PropTypes.oneOf(sortDirections.all),
+  showRatings: PropTypes.bool.isRequired,
   isDisabled: PropTypes.bool.isRequired,
   onSortSelect: PropTypes.func.isRequired
 };

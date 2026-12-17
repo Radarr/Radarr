@@ -22,6 +22,7 @@ import PageToolbarSection from 'Components/Page/Toolbar/PageToolbarSection';
 import PageToolbarSeparator from 'Components/Page/Toolbar/PageToolbarSeparator';
 import TableOptionsModalWrapper from 'Components/Table/TableOptions/TableOptionsModalWrapper';
 import withScrollPosition from 'Components/withScrollPosition';
+import useShowRatings from 'Helpers/Hooks/useShowRatings';
 import { align, icons, kinds } from 'Helpers/Props';
 import { DESCENDING } from 'Helpers/Props/sortDirections';
 import InteractiveImportModal from 'InteractiveImport/InteractiveImportModal';
@@ -39,6 +40,7 @@ import scrollPositions from 'Store/scrollPositions';
 import createCommandExecutingSelector from 'Store/Selectors/createCommandExecutingSelector';
 import createDimensionsSelector from 'Store/Selectors/createDimensionsSelector';
 import createMovieClientSideCollectionItemsSelector from 'Store/Selectors/createMovieClientSideCollectionItemsSelector';
+import { getHiddenRatingKeys } from 'Utilities/Movie/ratings';
 import translate from 'Utilities/String/translate';
 import MovieIndexFilterMenu from './Menus/MovieIndexFilterMenu';
 import MovieIndexSortMenu from './Menus/MovieIndexSortMenu';
@@ -99,6 +101,7 @@ const MovieIndex = withScrollPosition((props: MovieIndexProps) => {
     createCommandExecutingSelector(RSS_SYNC)
   );
   const { isSmallScreen } = useSelector(createDimensionsSelector());
+  const showRatings = useShowRatings();
   const dispatch = useDispatch();
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [isOptionsModalOpen, setIsOptionsModalOpen] = useState(false);
@@ -297,6 +300,7 @@ const MovieIndex = withScrollPosition((props: MovieIndexProps) => {
             {view === 'table' ? (
               <TableOptionsModalWrapper
                 columns={columns}
+                hiddenColumns={getHiddenRatingKeys(showRatings)}
                 optionsComponent={MovieIndexTableOptions}
                 onTableOptionChange={onTableOptionChange}
               >

@@ -1844,6 +1844,7 @@
   "ShowQualityProfile": "Show Quality Profile",
   "ShowQualityProfileHelpText": "Show quality profile under poster",
   "ShowRatings": "Show Ratings",
+  "ShowRatingsHelpText": "Show TMDb, IMDb, Rotten Tomatoes and Trakt ratings throughout the UI",
   "ShowRelativeDates": "Show Relative Dates",
   "ShowRelativeDatesHelpText": "Show relative (Today/Yesterday/etc) or absolute dates",
   "ShowReleaseDate": "Show Release Date",
