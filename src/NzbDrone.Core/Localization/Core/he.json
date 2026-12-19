@@ -1958,5 +1958,11 @@
     "InteractiveImportNoMovie": "יש לבחור סדרה עבור כל קובץ שנבחר",
     "InteractiveSearchResultsFailedErrorMessage": "החיפוש נכשל כי {message}. נסה לרענן את פרטי הסדרה וודא שהמידע הדרוש קיים לפני שתחפש שוב.",
     "NotificationsSettingsUpdateMapPathsFromMovieHelpText": "הנתיב של {appName}, משמש לשינוי נתיבי סדרות כאשר {serviceName} רואה את מיקום נתיב הספרייה באופן שונה מ-{appName} (דורש 'עדכן ספרייה')",
-    "IndexerNewznabSettingsAdditionalParametersHelpText": "פרמטרים נוספים"
+    "IndexerNewznabSettingsAdditionalParametersHelpText": "פרמטרים נוספים",
+    "AddFavoriteFolderWithPath": "הוסף{path}לתיקיית מועדפים",
+    "AllowedHostsHelpText": "רשימה מופרדת בפסיקים של שמות מארחים וכתובות IP ש{appName} יקבל בקשות. תשתמש ב ‎'*.'‎ כתו כללי עבור תת-דומיינים. השאירו ריק כדי לאפשר לכל המארחים.",
+    "AllowedHostsNotConfiguredHealthCheckMessage": "ההגדרה מארחים מורשים אינה מוגדרת, {appName} יקבל בקשות עבור כל שם מארח. הגדר רשימת מארחים מורשים בהגדרות הכלליות כדי להגביל את שמות המארח המורשים לגשת ל-{appName}.",
+    "AnnouncedMovieAvailabilityDescription": "סרטים נחשבים לזמינים ברגע שהם מתווספים ל {appName}.",
+    "AutoTaggingSpecificationKeyword": "מילות-מפתח",
+    "AutoTaggingSpecificationMaximumRuntime": "זמן הרצה מרבי"
 }
