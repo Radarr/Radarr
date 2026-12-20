@@ -23,6 +23,7 @@ export default interface General {
   oidcClientSecret: string;
   oidcUserIdentifier: string;
   oidcScopes: string;
+  oidcProviderName: string;
   logLevel: string;
   logSizeLimit: number;
   consoleLogLevel: string;

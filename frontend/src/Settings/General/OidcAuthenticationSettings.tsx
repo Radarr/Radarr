@@ -14,6 +14,7 @@ interface OidcAuthenticationSettingsProps {
   oidcClientSecret: PendingSection<General>['oidcClientSecret'];
   oidcUserIdentifier: PendingSection<General>['oidcUserIdentifier'];
   oidcScopes: PendingSection<General>['oidcScopes'];
+  oidcProviderName: PendingSection<General>['oidcProviderName'];
   showValidationWarnings?: boolean;
   onInputChange: (change: InputChanged) => void;
 }
@@ -24,6 +25,7 @@ function OidcAuthenticationSettings({
   oidcClientSecret,
   oidcUserIdentifier,
   oidcScopes,
+  oidcProviderName,
   showValidationWarnings = false,
   onInputChange,
 }: OidcAuthenticationSettingsProps) {
@@ -110,6 +112,17 @@ function OidcAuthenticationSettings({
           helpText={translate('OidcScopesHelpText')}
           onChange={onInputChange}
           {...oidcScopes}
+        />
+      </FormGroup>
+
+      <FormGroup>
+        <FormLabel>{translate('OidcProviderName')}</FormLabel>
+        <FormInputGroup
+          type={inputTypes.TEXT}
+          name="oidcProviderName"
+          helpText={translate('OidcProviderNameHelpText')}
+          onChange={onInputChange}
+          {...oidcProviderName}
         />
       </FormGroup>
     </>
