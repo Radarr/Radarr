@@ -448,6 +448,40 @@ namespace NzbDrone.Core.Test.ParserTests
             result.Languages.Should().Contain(Language.Catalan);
         }
 
+        [TestCase("Movie Title (2008) [BDRemux 1080p AVC Cat.DD2.0,Subs][HD-Olimpo]")]
+        [TestCase("Movie Title (2008) [WEB-DL NF 1080p EAC3 2.0 esp cat Subs][HDOlimpo]")]
+        [TestCase("Movie Title 2008 M+ WEBDL 1080p SPA-CAT DD5.1 SUBS x264")]
+        public void should_parse_language_catalan_abbreviation(string postTitle)
+        {
+            var result = LanguageParser.ParseLanguages(postTitle);
+            result.Should().Contain(Language.Catalan);
+        }
+
+        [TestCase("Movie Title (2008) [WEB-DL NF 1080p EAC3 2.0 esp cat Subs][HDOlimpo]")]
+        [TestCase("Movie Title 2008 M+ WEBDL 1080p SPA-CAT DD5.1 SUBS x264")]
+        [TestCase("Movie Title (2021) [WEB-DL 1080p Castellano DD 5.1 - Catalán DD 5.1 Subs] [HDOlimpo]")]
+        public void should_parse_spanish_and_catalan(string postTitle)
+        {
+            var result = LanguageParser.ParseLanguages(postTitle);
+            result.Should().BeEquivalentTo(new[] { Language.Spanish, Language.Catalan });
+        }
+
+        [TestCase("Movie Title (2008) [BDRemux 1080p AVC Esp.DD2.0,Ing.DD2.0,Cat.DD2.0,Subs][HD-Olimpo]")]
+        [TestCase("Movie Title (1999) [BDRemux 1080p AVC Esp DD2.0,Ing DTS-HD5.1,Cat DD2.0 Subs][HD-Olimpo]")]
+        public void should_parse_english_spanish_and_catalan(string postTitle)
+        {
+            var result = LanguageParser.ParseLanguages(postTitle);
+            result.Should().BeEquivalentTo(new[] { Language.English, Language.Spanish, Language.Catalan });
+        }
+
+        [TestCase("Movie Title 2020 Spa(Latino) 1080p WEB-DL")]
+        [TestCase("Movie Title 2020 1080p WEB-DL Ing-Spa(Latino)")]
+        public void should_not_parse_spa_latino_as_spanish(string postTitle)
+        {
+            var result = LanguageParser.ParseLanguages(postTitle);
+            result.Should().NotContain(Language.Spanish);
+        }
+
         [TestCase("Movie Title (2024) Malayalam BRRip 1080p x264 DTS 5.1 E-subs-MBRHDRG")]
         [TestCase("Movie.Title.2024.Malayalam.1080p.AMZN.WEB-DL.DD+5.1.H.264-Shadow.BonsaiHD")]
         [TestCase("Movie.Title.2024.2160p.Malayalam.WEB-DL.H.265.SDR.DDP5.1-NbT")]

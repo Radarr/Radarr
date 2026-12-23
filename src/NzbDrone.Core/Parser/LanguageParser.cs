@@ -15,7 +15,7 @@ namespace NzbDrone.Core.Parser
     {
         private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(LanguageParser));
 
-        private static readonly Regex LanguageRegex = new Regex(@"(?:\W|_|^)(?<english>\beng\b)|
+        private static readonly Regex LanguageRegex = new Regex(@"(?:\W|_|^)(?<english>\b(?:ing|eng)\b)|
                                                                             (?<italian>\b(?:ita|italian)\b)|
                                                                             (?<german>(?:swiss)?german\b|videomann|ger[. ]dub|\bger\b)|
                                                                             (?<flemish>flemish)|
@@ -30,8 +30,8 @@ namespace NzbDrone.Core.Parser
                                                                             (?<polish>\b(?:PL\W?DUB|DUB\W?PL|LEK\W?PL|PL\W?LEK)\b)|
                                                                             (?<chinese>\[(?:CH[ST]|BIG5|GB)\]|简|繁|字幕)|
                                                                             (?<ukrainian>(?:(?:\dx)?UKR))|
-                                                                            (?<spanish>\b(?:español|castellano)\b)|
-                                                                            (?<catalan>\b(?:catalan?|catalán|català)\b)|
+                                                                            (?<spanish>\b(?:español|castellano|esp|spa(?!\(Latino\)))\b)|
+                                                                            (?<catalan>[-,. ]cat[. ](?:DD|subs)|\b(?:catalan?|catalán|català)\b)|
                                                                             (?<latvian>\b(?:lat|lav|lv)\b)|
                                                                             (?<telugu>\btel\b)|
                                                                             (?<vietnamese>\bVIE\b)|
