@@ -46,6 +46,9 @@ namespace NzbDrone.Core.Organizer
         public static readonly Regex MovieTitleRegex = new Regex(@"(?<token>\{(?:Movie)(?<separator>[- ._])(?:Clean)?(?:OriginalTitle|Title(?:The)?)(?::(?<customFormat>[a-z0-9|-]+))?\})",
                                                                             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
+        private static readonly Regex MovieIdentifierRegex = new Regex(@"\{[-{ ._\[(]*(?:Movie[- ._](?:Clean)?(?:OriginalTitle|Title(?:The)?)|ImdbId|TmdbId)(?::[^}]*)?[-} ._)\]]*\}",
+                                                                RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
         private static readonly Regex FileNameCleanupRegex = new Regex(@"([- ._])(\1)+", RegexOptions.Compiled);
         private static readonly Regex TrimSeparatorsRegex = new Regex(@"[- ._]+$", RegexOptions.Compiled);
 
@@ -112,7 +115,7 @@ namespace NzbDrone.Core.Organizer
 
             if (!namingConfig.RenameMovies)
             {
-                return GetOriginalTitle(movieFile, false);
+                return GetOriginalTitle(movieFile, true);
             }
 
             if (namingConfig.StandardMovieFormat.IsNullOrWhiteSpace())
@@ -123,7 +126,7 @@ namespace NzbDrone.Core.Organizer
             var pattern = namingConfig.StandardMovieFormat;
 
             var tokenHandlers = new Dictionary<string, Func<TokenMatch, string>>(FileNameBuilderTokenEqualityComparer.Instance);
-            var multipleTokens = TitleRegex.Matches(pattern).Count > 1;
+            var patternHasMovieIdentifier = MovieIdentifierRegex.IsMatch(pattern);
 
             UpdateMediaInfoIfNeeded(pattern, movieFile, movie);
 
@@ -132,7 +135,7 @@ namespace NzbDrone.Core.Organizer
             AddIdTokens(tokenHandlers, movie);
             AddQualityTokens(tokenHandlers, movie, movieFile);
             AddMediaInfoTokens(tokenHandlers, movieFile);
-            AddMovieFileTokens(tokenHandlers, movieFile, multipleTokens);
+            AddMovieFileTokens(tokenHandlers, movieFile, !patternHasMovieIdentifier);
             AddEditionTagsTokens(tokenHandlers, movieFile);
             AddCustomFormats(tokenHandlers, movie, movieFile, customFormats);
 
@@ -335,10 +338,10 @@ namespace NzbDrone.Core.Organizer
             tokenHandlers["{TmdbId}"] = m => movie.MovieMetadata.Value.TmdbId.ToString();
         }
 
-        private void AddMovieFileTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, MovieFile movieFile, bool multipleTokens)
+        private void AddMovieFileTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, MovieFile movieFile, bool useCurrentFilenameAsFallback)
         {
-            tokenHandlers["{Original Title}"] = m => GetOriginalTitle(movieFile, multipleTokens);
-            tokenHandlers["{Original Filename}"] = m => GetOriginalFileName(movieFile, multipleTokens);
+            tokenHandlers["{Original Title}"] = m => GetOriginalTitle(movieFile, useCurrentFilenameAsFallback);
+            tokenHandlers["{Original Filename}"] = m => GetOriginalFileName(movieFile, useCurrentFilenameAsFallback);
             tokenHandlers["{Release Group}"] = m => movieFile.ReleaseGroup.IsNullOrWhiteSpace() ? m.DefaultValue("Radarr") : Truncate(movieFile.ReleaseGroup, m.CustomFormat);
         }
 
@@ -642,19 +645,19 @@ namespace NzbDrone.Core.Organizer
             return string.Empty;
         }
 
-        private string GetOriginalTitle(MovieFile movieFile, bool multipleTokens)
+        private string GetOriginalTitle(MovieFile movieFile, bool useCurrentFilenameAsFallback)
         {
             if (movieFile.SceneName.IsNullOrWhiteSpace())
             {
-                return CleanFileName(GetOriginalFileName(movieFile, multipleTokens));
+                return CleanFileName(GetOriginalFileName(movieFile, useCurrentFilenameAsFallback));
             }
 
             return CleanFileName(movieFile.SceneName);
         }
 
-        private string GetOriginalFileName(MovieFile movieFile, bool multipleTokens)
+        private string GetOriginalFileName(MovieFile movieFile, bool useCurrentFilenameAsFallback)
         {
-            if (multipleTokens)
+            if (!useCurrentFilenameAsFallback)
             {
                 return string.Empty;
             }

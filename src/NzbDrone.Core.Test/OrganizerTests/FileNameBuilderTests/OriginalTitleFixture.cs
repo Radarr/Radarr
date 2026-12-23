@@ -76,13 +76,38 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_include_current_filename_if_not_including_multiple_naming_tokens()
+        public void should_include_current_filename_if_not_including_movie_title_or_id_tokens()
         {
-            _movieFile.RelativePath = "My Movie";
-            _namingConfig.StandardMovieFormat = "{Original Title}";
+            _movieFile.RelativePath = "My Movie (2008) City Sushi";
+            _namingConfig.StandardMovieFormat = "{Original Title} {Quality Title}";
 
             Subject.BuildFileName(_movie, _movieFile)
-                   .Should().Be("My Movie");
+                   .Should().Be("My Movie (2008) City Sushi HDTV-720p");
+        }
+
+        [TestCase("{Movie Title} {[Original Title]}")]
+        [TestCase("{Movie.CleanTitle} {[Original Title]}")]
+        [TestCase("{Movie TitleThe} {[Original Title]}")]
+        [TestCase("{Movie OriginalTitle} {[Original Title]}")]
+        public void should_not_include_current_filename_if_including_movie_title_token(string format)
+        {
+            _movieFile.RelativePath = "My Movie (2008) City Sushi";
+            _namingConfig.StandardMovieFormat = format;
+
+            Subject.BuildFileName(_movie, _movieFile)
+                   .Should().NotContain("City Sushi");
+        }
+
+        [TestCase("{ImdbId} {[Original Title]}")]
+        [TestCase("{TmdbId} {[Original Title]}")]
+        [TestCase("{imdb-{ImdbId}} {[Original Title]}")]
+        public void should_not_include_current_filename_if_including_movie_id_token(string format)
+        {
+            _movieFile.RelativePath = "My Movie (2008) City Sushi";
+            _namingConfig.StandardMovieFormat = format;
+
+            Subject.BuildFileName(_movie, _movieFile)
+                   .Should().NotContain("City Sushi");
         }
     }
 }
