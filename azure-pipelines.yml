@@ -1303,6 +1303,7 @@ stages:
       variables:
         disable.coverage.autogenerate: 'true'
         EnableAnalyzers: 'false'
+        DisablePathMap: 'true'
 
       pool:
         vmImage: ${{ variables.windowsImage }}
