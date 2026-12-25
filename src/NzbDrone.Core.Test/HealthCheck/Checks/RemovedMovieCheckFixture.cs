@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using FizzWare.NBuilder;
 using Moq;
 using NUnit.Framework;
@@ -46,8 +47,8 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
             }
 
             Mocker.GetMock<IMovieService>()
-                .Setup(v => v.GetAllMovies())
-                .Returns(movie);
+                .Setup(v => v.GetMoviesByStatus(MovieStatusType.Deleted))
+                .Returns(movie.Where(v => v.MovieMetadata.Value.Status == MovieStatusType.Deleted).ToList());
         }
 
         [Test]
