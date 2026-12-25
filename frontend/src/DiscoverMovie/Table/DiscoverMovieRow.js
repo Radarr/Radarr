@@ -18,6 +18,7 @@ import { icons } from 'Helpers/Props';
 import MovieDetailsLinks from 'Movie/Details/MovieDetailsLinks';
 import MoviePopularityIndex from 'Movie/MoviePopularityIndex';
 import formatRuntime from 'Utilities/Date/formatRuntime';
+import { isHiddenRatingKey } from 'Utilities/Movie/ratings';
 import translate from 'Utilities/String/translate';
 import ListMovieStatusCell from './ListMovieStatusCell';
 import styles from './DiscoverMovieRow.css';
@@ -81,6 +82,7 @@ class DiscoverMovieRow extends Component {
       popularity,
       certification,
       movieRuntimeFormat,
+      showRatings,
       collection,
       columns,
       isExisting,
@@ -118,7 +120,7 @@ class DiscoverMovieRow extends Component {
               isVisible
             } = column;
 
-            if (!isVisible) {
+            if (!isVisible || isHiddenRatingKey(name, showRatings)) {
               return null;
             }
 
@@ -490,6 +492,7 @@ DiscoverMovieRow.propTypes = {
   certification: PropTypes.string,
   collection: PropTypes.object,
   movieRuntimeFormat: PropTypes.string.isRequired,
+  showRatings: PropTypes.bool.isRequired,
   columns: PropTypes.arrayOf(PropTypes.object).isRequired,
   isExisting: PropTypes.bool.isRequired,
   isExcluded: PropTypes.bool.isRequired,

@@ -80,6 +80,7 @@ class AddNewMovieSearchResult extends Component {
       movieFile,
       runtime,
       movieRuntimeFormat,
+      showRatings,
       certification
     } = this.props;
 
@@ -195,15 +196,19 @@ class AddNewMovieSearchResult extends Component {
             </div>
 
             <div>
-              <Label size={sizes.LARGE}>
-                <TmdbRating
-                  ratings={ratings}
-                  iconSize={13}
-                />
-              </Label>
+              {
+                showRatings ?
+                  <Label size={sizes.LARGE}>
+                    <TmdbRating
+                      ratings={ratings}
+                      iconSize={13}
+                    />
+                  </Label> :
+                  null
+              }
 
               {
-                ratings.imdb ?
+                showRatings && ratings.imdb ?
                   <Label size={sizes.LARGE}>
                     <ImdbRating
                       ratings={ratings}
@@ -340,6 +345,7 @@ AddNewMovieSearchResult.propTypes = {
   movieFile: PropTypes.object,
   runtime: PropTypes.number.isRequired,
   movieRuntimeFormat: PropTypes.string.isRequired,
+  showRatings: PropTypes.bool.isRequired,
   certification: PropTypes.string
 };
 
