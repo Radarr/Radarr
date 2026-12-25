@@ -96,6 +96,8 @@ namespace NzbDrone.Core.MediaFiles
 
                 foreach (var movie in message.Movies)
                 {
+                    var isPathInUse = false;
+
                     foreach (var s in allMovies)
                     {
                         if (s.Key == movie.Id)
@@ -106,17 +108,19 @@ namespace NzbDrone.Core.MediaFiles
                         if (movie.Path.IsParentPath(s.Value))
                         {
                             _logger.Error("Movie path: '{0}' is a parent of another movie, not deleting files.", movie.Path);
-                            return;
+                            isPathInUse = true;
+                            break;
                         }
 
                         if (movie.Path.PathEquals(s.Value))
                         {
                             _logger.Error("Movie path: '{0}' is the same as another movie, not deleting files.", movie.Path);
-                            return;
+                            isPathInUse = true;
+                            break;
                         }
                     }
 
-                    if (_diskProvider.FolderExists(movie.Path))
+                    if (!isPathInUse && _diskProvider.FolderExists(movie.Path))
                     {
                         _recycleBinProvider.DeleteFolder(movie.Path);
                     }
