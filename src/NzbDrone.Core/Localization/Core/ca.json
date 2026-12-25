@@ -2092,5 +2092,7 @@
     "AddFavoriteFolderWithPath": "Afegeix {path} a les carpetes preferides",
     "RemoveFavoriteFolderWithPath": "Elimina {path} de les carpetes preferides",
     "RemoveRecentFolderWithPath": "Elimina {path} de les carpetes recents",
-    "NotificationsNtfySettingsHeaders": "Capçaleres"
+    "NotificationsNtfySettingsHeaders": "Capçaleres",
+    "OidcProviderName": "Nom del proveïdor OIDC",
+    "OidcProviderNameHelpText": "El nom del proveïdor OIDC que es mostra al botó d'inici de sessió, per exemple 'Pocket ID'; el valor per defecte és 'OpenID Connect'."
 }

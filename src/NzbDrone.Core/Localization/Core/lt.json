@@ -6,5 +6,7 @@
     "About": "Apie",
     "Activity": "Veikla",
     "Discord": "Discord",
-    "Docker": "Docker"
+    "Docker": "Docker",
+    "ApiKey": "API raktas",
+    "Port": "Prievadas"
 }
