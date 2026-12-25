@@ -175,6 +175,12 @@ namespace NzbDrone.Mono.Disk
                 _logger.Warn(e, $"Unable to get mounts: {e.Message}");
             }
 
+            if (OperatingSystem.IsLinux() && mounts.Count > 0)
+            {
+                // DriveInfo reads the unfiltered mount table and can put covered mounts back.
+                return mounts.DistinctBy(mount => mount.RootDirectory).ToList();
+            }
+
             try
             {
                 mounts.AddRange(GetDriveInfoMounts()
