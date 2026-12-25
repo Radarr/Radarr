@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using NLog;
@@ -96,24 +97,9 @@ namespace NzbDrone.Core.MediaFiles
 
                 foreach (var movie in message.Movies)
                 {
-                    foreach (var s in allMovies)
+                    if (IsPathUsedByAnotherMovie(movie, allMovies))
                     {
-                        if (s.Key == movie.Id)
-                        {
-                            continue;
-                        }
-
-                        if (movie.Path.IsParentPath(s.Value))
-                        {
-                            _logger.Error("Movie path: '{0}' is a parent of another movie, not deleting files.", movie.Path);
-                            return;
-                        }
-
-                        if (movie.Path.PathEquals(s.Value))
-                        {
-                            _logger.Error("Movie path: '{0}' is the same as another movie, not deleting files.", movie.Path);
-                            return;
-                        }
+                        continue;
                     }
 
                     if (_diskProvider.FolderExists(movie.Path))
@@ -154,6 +140,31 @@ namespace NzbDrone.Core.MediaFiles
             {
                 _diskProvider.DeleteFolder(moviePath, true);
             }
+        }
+
+        private bool IsPathUsedByAnotherMovie(Movie movie, Dictionary<int, string> allMovies)
+        {
+            foreach (var s in allMovies)
+            {
+                if (s.Key == movie.Id)
+                {
+                    continue;
+                }
+
+                if (movie.Path.IsParentPath(s.Value))
+                {
+                    _logger.Error("Movie path: '{0}' is a parent of another movie, not deleting files.", movie.Path);
+                    return true;
+                }
+
+                if (movie.Path.PathEquals(s.Value))
+                {
+                    _logger.Error("Movie path: '{0}' is the same as another movie, not deleting files.", movie.Path);
+                    return true;
+                }
+            }
+
+            return false;
         }
     }
 }
