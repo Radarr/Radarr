@@ -2092,5 +2092,7 @@
     "RunTaskWithName": "{name} futtatása",
     "AddFavoriteFolderWithPath": "{path} hozzáadása a kedvenc mappákhoz",
     "ImportListsTraktSettingsSmartList": "Intelligens lista azonosítója",
-    "ImportListsTraktSettingsSmartListHelpText": "Intelligens lista azonosítója, pl. my-list-1a2b3c4d5e6f7a8b a https://app.trakt.tv/lists/smart/view/my-list-1a2b3c4d5e6f7a8b webhelyről. A listának nyilvánosnak kell lennie, vagy a sajátjának kell lennie"
+    "ImportListsTraktSettingsSmartListHelpText": "Intelligens lista azonosítója, pl. my-list-1a2b3c4d5e6f7a8b a https://app.trakt.tv/lists/smart/view/my-list-1a2b3c4d5e6f7a8b webhelyről. A listának nyilvánosnak kell lennie, vagy a sajátjának kell lennie",
+    "OidcProviderNameHelpText": "A bejelentkezés gombon megjelenő OIDC-szolgáltató neve, például „Pocket ID”; az alapértelmezett érték „OpenID Connect”.",
+    "OidcProviderName": "OIDC-szolgáltató neve"
 }

@@ -1323,5 +1323,17 @@
     "UpdateAvailableHealthCheckMessage": "En ny uppdatering finns tillgänglig: {version}",
     "UpdaterLogFiles": "Uppdateringsprogrammets loggfiler",
     "UsenetBlackholeNzbFolder": "NZB-mapp",
-    "XmlRpcPath": "XML-RPC-sökväg"
+    "XmlRpcPath": "XML-RPC-sökväg",
+    "DownloadClientFloodSettingsAddPaused": "Lägg till som pausad",
+    "IndexerSettingsMinimumSeeders": "Minsta antal seedare",
+    "ImportListsTraktSettingsAdditionalParameters": "Ytterligare parametrar",
+    "IndexerHDBitsSettingsCategoriesHelpText": "Om du inte väljer något används alla alternativ.",
+    "DefaultNameCopiedImportList": "{name} – kopia",
+    "DefaultNameCopiedSpecification": "{name} – kopia",
+    "IndexerSettingsRejectBlocklistedTorrentHashesHelpText": "Vissa indexerare kan missa spärrade torrenthashar vid RSS-synkronisering och sökning. Aktivera detta för att avvisa sådana torrenter efter hämtningen, innan de skickas till nedladdningsklienten.",
+    "NotificationsGotifySettingsAppToken": "Apptoken",
+    "FormatAgeDays": "dagar",
+    "TaskUserAgentTooltip": "User-Agent som skickades av programmet som anropade API:et",
+    "IndexerSettingsApiUrl": "API-adress",
+    "FormatAgeDay": "dagar"
 }
