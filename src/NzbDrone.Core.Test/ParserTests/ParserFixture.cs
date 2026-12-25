@@ -66,6 +66,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Wonder Woman 1984 (2020) WEBDL-2160p.mkv", "Wonder Woman 1984")]
         [TestCase("The.French.Movie.2013.720p.BluRay.x264 - ROUGH[PublicHD]", "The French Movie")]
         [TestCase("The.Good.German.2006.720p.BluRay.x264-RlsGrp", "The Good German", Description = "Hardcoded to exclude from German regex")]
+        [TestCase("Blade_Runner_2049_(2017)_1080p_BluRay", "Blade Runner 2049")]
+        [TestCase("Wonder_Woman_1984_2020_1080p", "Wonder Woman 1984")]
+        [TestCase("Fear.Street.1994_(2021).1080p", "Fear Street 1994")]
         public void should_parse_movie_title(string postTitle, string title)
         {
             Parser.Parser.ParseMovieTitle(postTitle).PrimaryMovieTitle.Should().Be(title);
@@ -245,6 +248,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("World Movie Z Movie [2023]", 2023)]
         [TestCase("Movie Title 1984 2020 IMAX 1080p UHD BluRay DD+7.1 DoVi x265-GROUP", 2020)]
         [TestCase("Movie Title 1984 (2020) 1080p 3D Blu-ray Remux Atmos 7.1 AVC-GROUP", 2020)]
+        [TestCase("Blade_Runner_2049_(2017)_1080p_BluRay", 2017)]
+        [TestCase("Wonder_Woman_1984_2020_1080p", 2020)]
+        [TestCase("Fear.Street.1994_(2021).1080p", 2021)]
         public void should_parse_movie_year(string postTitle, int year)
         {
             Parser.Parser.ParseMovieTitle(postTitle).Year.Should().Be(year);
