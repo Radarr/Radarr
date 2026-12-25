@@ -197,6 +197,15 @@ namespace NzbDrone.Core.Parser
                     return new FindMovieResult(movieByTitleAndOrYear, MovieMatchType.Title);
                 }
 
+                var titlesWithYear = parsedMovieInfo.MovieTitles.Select(t => $"{t} {parsedMovieInfo.Year}").ToList();
+
+                candidates = _movieService.FindByTitleCandidates(titlesWithYear, out otherTitles);
+                movieByTitleAndOrYear = _movieService.FindByTitle(titlesWithYear, parsedMovieInfo.Year, otherTitles, candidates);
+                if (movieByTitleAndOrYear != null)
+                {
+                    return new FindMovieResult(movieByTitleAndOrYear, MovieMatchType.Title);
+                }
+
                 return null;
             }
 
