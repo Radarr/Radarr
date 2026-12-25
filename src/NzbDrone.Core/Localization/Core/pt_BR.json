@@ -2092,5 +2092,7 @@
     "AddFavoriteFolderWithPath": "Adicionar {path} às pastas favoritas",
     "RemoveFavoriteFolderWithPath": "Remover {path} das pastas favoritas",
     "RemoveRecentFolderWithPath": "Remover {path} das pastas recentes",
-    "NotificationsNtfySettingsHeaders": "Cabeçalhos"
+    "NotificationsNtfySettingsHeaders": "Cabeçalhos",
+    "OidcProviderName": "Nome do Provedor OIDC",
+    "OidcProviderNameHelpText": "O nome do provedor OIDC exibido no botão de login, por exemplo 'Pocket ID', o padrão é 'OpenID Connect'."
 }
