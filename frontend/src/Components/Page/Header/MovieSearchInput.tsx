@@ -392,12 +392,11 @@ function MovieSearchInput() {
 
   useEffect(() => {
     worker.current = new Worker(new URL('./fuse.worker.ts', import.meta.url));
+    worker.current.postMessage({ publicPath: `${window.Radarr.urlBase}` });
 
     return () => {
-      if (worker.current) {
-        worker.current.terminate();
-        worker.current = null;
-      }
+      worker.current?.terminate();
+      worker.current = null;
     };
   }, []);
 
