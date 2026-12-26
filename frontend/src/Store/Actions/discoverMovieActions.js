@@ -692,9 +692,7 @@ export const actionHandlers = handleThunks({
     promise.done((data) => {
       dispatch(batchActions([
         updateItem({ section: 'movies', ...data }),
-
-        itemToUpdate.lists.length === 0 ? removeItem({ section: 'discoverMovie', ...itemToUpdate }) :
-          updateItem({ section: 'discoverMovie', ...itemToUpdate, isExisting: true }),
+        updateItem({ section: 'discoverMovie', ...itemToUpdate, isExisting: true }),
 
         set({
           section,

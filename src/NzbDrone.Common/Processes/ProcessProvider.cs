@@ -37,6 +37,7 @@ namespace NzbDrone.Common.Processes
 
         public const string RADARR_PROCESS_NAME = "Radarr";
         public const string RADARR_CONSOLE_PROCESS_NAME = "Radarr.Console";
+        public const string RADARR_UPDATE_PROCESS_NAME = "Radarr.Update";
 
         public ProcessProvider(Logger logger)
         {

@@ -1595,7 +1595,7 @@
     "Menu": "Menu",
     "ReleaseGroups": "Groupes de release",
     "DownloadClientFloodSettingsRemovalInfo": "{appName} gérera la suppression automatique des torrents sur la base des critères de semences actuels dans Paramètres -> Indexeurs",
-    "DownloadClientFloodSettingsPostImportTagsHelpText": "Ajoute des étiquettes après l'importation d'un téléchargement.",
+    "DownloadClientFloodSettingsPostImportTagsHelpText": "Ajoute des étiquettes après l'importation d'un téléchargement. Les torrents qui ont toutes ces étiquettes seront filtrés de la file d'attente et ne seront pas supprimés automatiquement.",
     "DownloadClientFreeboxUnableToReachFreeboxApi": "Impossible d'accéder à l'API Freebox. Vérifiez le paramètre 'API URL' pour l'URL de base et la version.",
     "DownloadClientNzbgetValidationKeepHistoryOverMax": "Le paramètre KeepHistory de NzbGet doit être inférieur à 25000",
     "DownloadClientQbittorrentTorrentStateError": "qBittorrent signale une erreur",
@@ -2084,5 +2084,13 @@
     "MediaInfoHearingImpaired": "Malentendant",
     "MediaInfoSubtitlesHeader": "Sous-titres",
     "DownloadClientTransmissionSettingsCategoryHelpText": "L'ajout d'une catégorie spécifique à {appName} permet d'éviter les conflits avec des téléchargements sans rapport avec {appName}. L'utilisation d'une catégorie est facultative, mais vivement recommandée. À partir de la version 4.0, Transmission utilise la catégorie comme étiquette ; les versions antérieures créent un sous-répertoire [catégorie] dans le répertoire de sortie.",
-    "NotificationsNtfySettingsHeaders": "En-têtes"
+    "NotificationsNtfySettingsHeaders": "En-têtes",
+    "AddFavoriteFolderWithPath": "Ajouter {path} aux dossiers favoris",
+    "CancelTaskWithName": "Annuler {name}",
+    "DeleteBackupWithName": "Supprimer la sauvegarde {name}",
+    "ReadTheWikiForHealthIssue": "Lire le wiki pour {message}",
+    "RemoveFavoriteFolderWithPath": "Retirer {path} des dossiers favoris",
+    "RemoveRecentFolderWithPath": "Retirer {path} des dossiers récents",
+    "RestoreBackupWithName": "Restaurer la sauvegarde {name}",
+    "RunTaskWithName": "Exécuter {name}"
 }

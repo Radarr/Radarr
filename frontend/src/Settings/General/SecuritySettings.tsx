@@ -109,6 +109,7 @@ interface SecuritySettingsProps {
   oidcClientSecret: PendingSection<General>['oidcClientSecret'];
   oidcUserIdentifier: PendingSection<General>['oidcUserIdentifier'];
   oidcScopes: PendingSection<General>['oidcScopes'];
+  oidcProviderName: PendingSection<General>['oidcProviderName'];
   apiKey: PendingSection<General>['apiKey'];
   certificateValidation: PendingSection<General>['certificateValidation'];
   trustedNetworks: PendingSection<General>['trustedNetworks'];
@@ -127,6 +128,7 @@ function SecuritySettings({
   oidcClientSecret,
   oidcUserIdentifier,
   oidcScopes,
+  oidcProviderName,
   apiKey,
   certificateValidation,
   trustedNetworks,
@@ -205,6 +207,7 @@ function SecuritySettings({
         oidcClientSecret={oidcClientSecret}
         oidcUserIdentifier={oidcUserIdentifier}
         oidcScopes={oidcScopes}
+        oidcProviderName={oidcProviderName}
         onInputChange={onInputChange}
       />
 

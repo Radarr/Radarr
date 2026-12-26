@@ -11,58 +11,59 @@ interface AgendaMovie extends Movie {
 }
 
 function Agenda() {
-  const { start, end, items } = useSelector(
+  const { start, end, items, options } = useSelector(
     (state: AppState) => state.calendar
   );
+  const { showCinemaRelease, showDigitalRelease, showPhysicalRelease } =
+    options;
 
   const events = useMemo(() => {
-    const result = items.map((item): AgendaMovie => {
-      const { inCinemas, digitalRelease, physicalRelease } = item;
+    const releases = [
+      {
+        enabled: showCinemaRelease,
+        getDate: ({ inCinemas }: Movie) => inCinemas,
+      },
+      {
+        enabled: showDigitalRelease,
+        getDate: ({ digitalRelease }: Movie) => digitalRelease,
+      },
+      {
+        enabled: showPhysicalRelease,
+        getDate: ({ physicalRelease }: Movie) => physicalRelease,
+      },
+    ];
 
-      const dates = [];
+    return items
+      .reduce<AgendaMovie[]>((acc, item) => {
+        const dates = releases
+          .filter(({ enabled }) => enabled)
+          .map(({ getDate }) => getDate(item))
+          .filter((date): date is NonNullable<typeof date> => Boolean(date))
+          .map((date) => moment(date))
+          .filter((date) => date.isAfter(start) && date.isBefore(end));
 
-      if (inCinemas) {
-        const inCinemasMoment = moment(inCinemas);
-
-        if (inCinemasMoment.isAfter(start) && inCinemasMoment.isBefore(end)) {
-          dates.push(inCinemasMoment);
+        if (dates.length > 0) {
+          acc.push({
+            ...item,
+            sortDate: moment.min(dates),
+          });
         }
-      }
 
-      if (digitalRelease) {
-        const digitalReleaseMoment = moment(digitalRelease);
-
-        if (
-          digitalReleaseMoment.isAfter(start) &&
-          digitalReleaseMoment.isBefore(end)
-        ) {
-          dates.push(digitalReleaseMoment);
-        }
-      }
-
-      if (physicalRelease) {
-        const physicalReleaseMoment = moment(physicalRelease);
-
-        if (
-          physicalReleaseMoment.isAfter(start) &&
-          physicalReleaseMoment.isBefore(end)
-        ) {
-          dates.push(physicalReleaseMoment);
-        }
-      }
-
-      const sortDate = moment.min(...dates);
-
-      return {
-        ...item,
-        sortDate,
-      };
-    });
-
-    result.sort((a, b) => (a.sortDate > b.sortDate ? 1 : -1));
-
-    return result;
-  }, [items, start, end]);
+        return acc;
+      }, [])
+      .sort(
+        (a, b) =>
+          a.sortDate.unix() - b.sortDate.unix() ||
+          a.sortTitle.localeCompare(b.sortTitle)
+      );
+  }, [
+    items,
+    start,
+    end,
+    showCinemaRelease,
+    showDigitalRelease,
+    showPhysicalRelease,
+  ]);
 
   return (
     <div className={styles.agenda}>

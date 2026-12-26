@@ -91,6 +91,21 @@ namespace NzbDrone.Core.Test.UpdateTests
         }
 
         [Test]
+        public void should_not_start_another_update_while_update_client_is_running()
+        {
+            Mocker.GetMock<IDiskProvider>().Setup(c => c.FolderExists(_sandboxFolder)).Returns(true);
+            Mocker.GetMock<IProcessProvider>().Setup(c => c.Exists(ProcessProvider.RADARR_UPDATE_PROCESS_NAME)).Returns(true);
+
+            Assert.Throws<CommandFailedException>(() => Subject.Execute(new ApplicationUpdateCommand()));
+
+            Mocker.GetMock<IDiskProvider>().Verify(c => c.DeleteFolder(_sandboxFolder, It.IsAny<bool>()), Times.Never());
+            Mocker.GetMock<IHttpClient>().Verify(c => c.DownloadFile(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IProcessProvider>().Verify(c => c.Start(It.IsAny<string>(), It.IsAny<string>(), null, null, null), Times.Never());
+
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
         public void should_delete_sandbox_before_update_if_folder_exists()
         {
             Mocker.GetMock<IDiskProvider>().Setup(c => c.FolderExists(_sandboxFolder)).Returns(true);

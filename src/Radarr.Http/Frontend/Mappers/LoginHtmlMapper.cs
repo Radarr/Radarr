@@ -42,6 +42,12 @@ namespace Radarr.Http.Frontend.Mappers
             var html = base.GetHtmlText();
             var theme = _configFileProvider.Theme;
             var authMethod = _configFileProvider.AuthenticationMethod.ToString().ToLowerInvariant();
+            var oidcProviderName = _configFileProvider.OidcProviderName;
+
+            if (string.IsNullOrWhiteSpace(oidcProviderName))
+            {
+                oidcProviderName = "OpenID Connect";
+            }
 
             if (_configFileProvider.AuthenticationMethod == AuthenticationType.Oidc &&
                 !_configFileProvider.IsOidcConfigured())
@@ -51,6 +57,7 @@ namespace Radarr.Http.Frontend.Mappers
 
             html = html.Replace("_THEME_", theme);
             html = html.Replace("_AUTH_METHOD_", authMethod);
+            html = html.Replace("__OIDC_PROVIDER_NAME__", oidcProviderName);
 
             return html;
         }
