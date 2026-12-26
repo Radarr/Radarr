@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Download
 
         public bool IgnoreDownload(TrackedDownload trackedDownload)
         {
-            var movie = trackedDownload.RemoteMovie.Movie;
+            var movie = trackedDownload.RemoteMovie?.Movie;
 
             if (movie == null)
             {
@@ -44,6 +44,7 @@ namespace NzbDrone.Core.Download
             };
 
             _eventAggregator.PublishEvent(downloadIgnoredEvent);
+
             return true;
         }
     }

@@ -51,6 +51,7 @@ export interface SuggestedMovie
     | 'alternateTitles'
     | 'tmdbId'
     | 'imdbId'
+    | 'wikidataId'
   > {
   firstCharacter: string;
   tags: Tag[];
@@ -86,6 +87,7 @@ function createUnoptimizedSelector() {
           alternateTitles = [],
           tmdbId,
           imdbId,
+          wikidataId,
           tags = [],
         } = movie;
 
@@ -99,6 +101,7 @@ function createUnoptimizedSelector() {
           alternateTitles,
           tmdbId,
           imdbId,
+          wikidataId,
           firstCharacter: title.charAt(0).toLowerCase(),
           tags: tags.reduce<Tag[]>((acc, id) => {
             const matchingTag = allTags.find((tag) => tag.id === id);
@@ -178,15 +181,10 @@ function MovieSearchInput() {
         setSuggestions(suggestions);
         setRequestLoading(true);
 
-        const payload = {
-          value: requestValue,
-          movies,
-        };
-
-        worker.current?.postMessage(payload);
+        worker.current?.postMessage({ value: requestValue.current });
       }
     },
-    [movies]
+    []
   );
 
   const requestSuggestions = useDebouncedCallback((value: string) => {
@@ -198,12 +196,7 @@ function MovieSearchInput() {
     setRequestLoading(true);
 
     if (!requestLoading) {
-      const payload = {
-        value,
-        movies,
-      };
-
-      worker.current?.postMessage(payload);
+      worker.current?.postMessage({ value });
     }
   }, 250);
 
@@ -407,6 +400,10 @@ function MovieSearchInput() {
       }
     };
   }, []);
+
+  useEffect(() => {
+    worker.current?.postMessage({ movies });
+  }, [movies]);
 
   useEffect(() => {
     worker.current?.addEventListener(

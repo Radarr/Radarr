@@ -28,7 +28,7 @@ function OrganizeMoviesModalContent(props: OrganizeMoviesModalContentProps) {
   const dispatch = useDispatch();
 
   const movieTitles = useMemo(() => {
-    const movie = movieIds.reduce((acc: Movie[], id) => {
+    const movies = movieIds.reduce((acc: Movie[], id) => {
       const s = allMovies.find((s) => s.id === id);
 
       if (s) {
@@ -38,9 +38,9 @@ function OrganizeMoviesModalContent(props: OrganizeMoviesModalContentProps) {
       return acc;
     }, []);
 
-    const sorted = orderBy(movie, ['sortTitle']);
+    const sorted = orderBy(movies, ['sortTitle']);
 
-    return sorted.map((s) => s.title);
+    return sorted.map(({ id, title }) => ({ id, title }));
   }, [movieIds, allMovies]);
 
   const onOrganizePress = useCallback(() => {
@@ -69,8 +69,8 @@ function OrganizeMoviesModalContent(props: OrganizeMoviesModalContentProps) {
         </div>
 
         <ul>
-          {movieTitles.map((title) => {
-            return <li key={title}>{title}</li>;
+          {movieTitles.map(({ id, title }) => {
+            return <li key={id}>{title}</li>;
           })}
         </ul>
       </ModalBody>

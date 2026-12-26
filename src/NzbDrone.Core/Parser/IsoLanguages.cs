@@ -26,6 +26,7 @@ namespace NzbDrone.Core.Parser
                                                                new IsoLanguage("sv", "", "swe", "Swedish", Language.Swedish),
                                                                new IsoLanguage("no", "", "nor", "Norwegian", Language.Norwegian),
                                                                new IsoLanguage("nb", "", "nob", "Norwegian Bokmal", Language.Norwegian),
+                                                               new IsoLanguage("nn", "", "nno", "Norwegian Nynorsk", Language.Norwegian),
                                                                new IsoLanguage("fi", "", "fin", "Finnish", Language.Finnish),
                                                                new IsoLanguage("tr", "", "tur", "Turkish", Language.Turkish),
                                                                new IsoLanguage("pt", "pt", "por", "Portuguese", Language.Portuguese),
@@ -72,7 +73,8 @@ namespace NzbDrone.Core.Parser
 
         private static readonly Dictionary<string, Language> AlternateIsoCodeMappings = new()
         {
-            { "cn", Language.Chinese }
+            { "cn", Language.Chinese },
+            { "mo", Language.Romanian },
         };
 
         public static IsoLanguage Find(string isoCode)

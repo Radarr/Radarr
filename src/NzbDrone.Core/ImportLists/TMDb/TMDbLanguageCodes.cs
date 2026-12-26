@@ -79,6 +79,12 @@ namespace NzbDrone.Core.ImportLists.TMDb
         [FieldOption(Hint = "Georgian")]
         ka,
         [FieldOption(Hint = "Irish")]
-        ga
+        ga,
+        [FieldOption(Hint = "Norwegian Bokmål")]
+        nb,
+        [FieldOption(Hint = "Norwegian Nynorsk")]
+        nn,
+        [FieldOption(Hint = "Moldovan")]
+        mo,
     }
 }

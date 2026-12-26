@@ -9,7 +9,7 @@ import styles from './MovieDetailsLinks.css';
 
 type MovieDetailsLinksProps = Pick<
   Movie,
-  'tmdbId' | 'imdbId' | 'youTubeTrailerId'
+  'tmdbId' | 'imdbId' | 'youTubeTrailerId' | 'wikidataId'
 >;
 
 interface MovieDetailsLink {
@@ -20,7 +20,7 @@ interface MovieDetailsLink {
 }
 
 function MovieDetailsLinks(props: MovieDetailsLinksProps) {
-  const { tmdbId, imdbId, youTubeTrailerId } = props;
+  const { tmdbId, imdbId, youTubeTrailerId, wikidataId } = props;
 
   const links = useMemo(() => {
     const validLinks: MovieDetailsLink[] = [];
@@ -65,6 +65,14 @@ function MovieDetailsLinks(props: MovieDetailsLinksProps) {
       );
     }
 
+    if (wikidataId) {
+      validLinks.push({
+        externalId: wikidataId,
+        name: 'Wikidata',
+        url: `https://www.wikidata.org/wiki/${wikidataId}`,
+      });
+    }
+
     if (youTubeTrailerId) {
       validLinks.push({
         name: translate('Trailer'),
@@ -76,7 +84,7 @@ function MovieDetailsLinks(props: MovieDetailsLinksProps) {
     return validLinks.sort(
       (a, b) => Number(!a.externalId) - Number(!b.externalId)
     );
-  }, [tmdbId, imdbId, youTubeTrailerId]);
+  }, [tmdbId, imdbId, youTubeTrailerId, wikidataId]);
 
   return (
     <div className={styles.links}>

@@ -67,6 +67,7 @@ namespace NzbDrone.Core.Extras.Others
             if (otherExtraFile != null)
             {
                 _recycleBinProvider.DeleteFile(path);
+                _otherExtraFileService.Delete(otherExtraFile.Id);
             }
         }
     }
