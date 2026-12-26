@@ -17,12 +17,19 @@
   display: flex;
   justify-content: flex-end;
   flex-grow: 1;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .addSelectedButton {
   composes: button from '~Components/Link/SpinnerButton.css';
 
-  margin-right: 10px;
+  height: 35px;
+}
+
+.deleteSelectedButton {
+  composes: button from '~Components/Link/SpinnerButton.css';
+
   height: 35px;
 }
 

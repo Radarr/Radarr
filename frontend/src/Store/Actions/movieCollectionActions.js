@@ -29,6 +29,8 @@ export const defaultState = {
   items: [],
   isSaving: false,
   saveError: null,
+  isDeleting: false,
+  deleteError: null,
   isAdding: false,
   addError: null,
   sortKey: 'sortTitle',
@@ -175,6 +177,7 @@ export const FETCH_MOVIE_COLLECTIONS = 'movieCollections/fetchMovieCollections';
 export const CLEAR_MOVIE_COLLECTIONS = 'movieCollections/clearMovieCollections';
 export const SAVE_MOVIE_COLLECTION = 'movieCollections/saveMovieCollection';
 export const SAVE_MOVIE_COLLECTIONS = 'movieCollections/saveMovieCollections';
+export const DELETE_MOVIE_COLLECTIONS = 'movieCollections/deleteMovieCollections';
 export const SET_MOVIE_COLLECTION_VALUE = 'movieCollections/setMovieCollectionValue';
 
 export const ADD_MOVIE = 'movieCollections/addMovie';
@@ -193,6 +196,7 @@ export const fetchMovieCollections = createThunk(FETCH_MOVIE_COLLECTIONS);
 export const clearMovieCollections = createAction(CLEAR_MOVIE_COLLECTIONS);
 export const saveMovieCollection = createThunk(SAVE_MOVIE_COLLECTION);
 export const saveMovieCollections = createThunk(SAVE_MOVIE_COLLECTIONS);
+export const deleteMovieCollections = createThunk(DELETE_MOVIE_COLLECTIONS);
 
 export const addMovie = createThunk(ADD_MOVIE);
 
@@ -395,6 +399,49 @@ export const actionHandlers = handleThunks({
         section,
         isSaving: false,
         saveError: xhr
+      }));
+    });
+  },
+
+  [DELETE_MOVIE_COLLECTIONS]: function(getState, payload, dispatch) {
+    const {
+      collectionIds,
+      ...moviesPayload
+    } = payload;
+
+    dispatch(set({
+      section,
+      isDeleting: true
+    }));
+
+    // Unmonitor the collections first, otherwise a refresh could add the movies back
+    const promise = createAjaxRequest({
+      url: '/collection',
+      method: 'PUT',
+      data: JSON.stringify({ collectionIds, monitored: false }),
+      dataType: 'json'
+    }).request.then(() => createAjaxRequest({
+      url: '/movie/editor',
+      method: 'DELETE',
+      data: JSON.stringify(moviesPayload),
+      dataType: 'json'
+    }).request);
+
+    promise.done(() => {
+      // SignalR will take care of removing the movies and their collections
+
+      dispatch(set({
+        section,
+        isDeleting: false,
+        deleteError: null
+      }));
+    });
+
+    promise.fail((xhr) => {
+      dispatch(set({
+        section,
+        isDeleting: false,
+        deleteError: xhr
       }));
     });
   }

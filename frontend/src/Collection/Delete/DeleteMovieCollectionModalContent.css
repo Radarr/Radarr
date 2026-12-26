@@ -1,0 +1,15 @@
+.message {
+  margin-top: 20px;
+  margin-bottom: 10px;
+}
+
+.path {
+  margin-left: 10px;
+  color: var(--dangerColor);
+  font-weight: bold;
+}
+
+.deleteFilesMessage {
+  margin-top: 20px;
+  color: var(--warningColor);
+}
