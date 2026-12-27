@@ -67,7 +67,13 @@ namespace NzbDrone.Core.Extras.Metadata
                             continue;
                         }
 
-                        metadata.MovieFileId = movie.MovieFileId;
+                        // Movie images belong to the movie folder, not to a
+                        // specific movie file. Linking them to the current
+                        // movie file would delete them when it is replaced.
+                        if (metadata.Type == MetadataType.MovieMetadata)
+                        {
+                            metadata.MovieFileId = movie.MovieFileId;
+                        }
                     }
 
                     metadata.Extension = Path.GetExtension(possibleMetadataFile);

@@ -16,5 +16,13 @@ namespace NzbDrone.Core.Extras.Metadata.Files
             : base(repository, movieService, diskProvider, recycleBinProvider, logger)
         {
         }
+
+        protected override bool ShouldDeleteWithMovieFile(MetadataFile extraFile)
+        {
+            // Movie images (poster.jpg, fanart.jpg, ...) live in the movie
+            // folder and are not tied to a specific movie file, so replacing
+            // the movie file must not delete them.
+            return extraFile.Type != MetadataType.MovieImage;
+        }
     }
 }

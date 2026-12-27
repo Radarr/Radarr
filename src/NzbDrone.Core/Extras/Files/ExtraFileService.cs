@@ -103,6 +103,9 @@ namespace NzbDrone.Core.Extras.Files
         public void HandleAsync(MovieFileDeletedEvent message)
         {
             var movieFile = message.MovieFile;
+            var extraFiles = _repository.GetFilesByMovieFile(movieFile.Id);
+            var preservedFiles = extraFiles.Where(extra => !ShouldDeleteWithMovieFile(extra)).ToList();
+            var deletableFiles = extraFiles.Except(preservedFiles).ToList();
 
             if (message.Reason == DeleteMediaFileReason.NoLinkedEpisodes)
             {
@@ -112,7 +115,7 @@ namespace NzbDrone.Core.Extras.Files
             {
                 var movie = _movieService.GetMovie(message.MovieFile.MovieId);
 
-                foreach (var extra in _repository.GetFilesByMovieFile(movieFile.Id))
+                foreach (var extra in deletableFiles)
                 {
                     var path = Path.Combine(movie.Path, extra.RelativePath);
 
@@ -125,8 +128,22 @@ namespace NzbDrone.Core.Extras.Files
                 }
             }
 
+            if (preservedFiles.Any())
+            {
+                // These files belong to the movie rather than the deleted movie
+                // file, so detach them instead of deleting them. This also
+                // repairs rows that were linked to a movie file by older scans.
+                preservedFiles.ForEach(extra => extra.MovieFileId = null);
+                Upsert(preservedFiles);
+            }
+
             _logger.Debug("Deleting Extra from database for movie file: {0}", movieFile);
-            _repository.DeleteForMovieFile(movieFile.Id);
+            _repository.DeleteMany(deletableFiles.Select(extra => extra.Id).ToList());
+        }
+
+        protected virtual bool ShouldDeleteWithMovieFile(TExtraFile extraFile)
+        {
+            return true;
         }
     }
 }
