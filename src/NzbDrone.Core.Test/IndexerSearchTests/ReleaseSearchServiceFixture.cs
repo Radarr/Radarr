@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -10,6 +11,7 @@ using NzbDrone.Core.Indexers;
 using NzbDrone.Core.IndexerSearch;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Movies;
+using NzbDrone.Core.Movies.AlternativeTitles;
 using NzbDrone.Core.Movies.Translations;
 using NzbDrone.Core.Test.Framework;
 
@@ -155,6 +157,80 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             var criteria = allCriteria.OfType<MovieSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(0);
+        }
+
+        private Movie MovieWithOriginalTitle(string originalTitle, params string[] alternativeTitles)
+        {
+            _movie.MovieMetadata.Value.Title = "Solo Leveling";
+            _movie.MovieMetadata.Value.OriginalTitle = originalTitle;
+            _movie.MovieMetadata.Value.AlternativeTitles = alternativeTitles
+                .Select(t => new AlternativeTitle(t))
+                .ToList();
+
+            return _movie;
+        }
+
+        private List<string> SearchSceneTitles(Movie movie)
+        {
+            var allCriteria = WatchForSearchCriteria();
+
+            Subject.MovieSearch(movie, true, false).Wait();
+
+            return allCriteria.OfType<MovieSearchCriteria>().Single().SceneTitles;
+        }
+
+        [Test]
+        public void AlternativeTitles_NonAsciiOriginalTitle_LatinAltTitlesAdded()
+        {
+            var movie = MovieWithOriginalTitle("\u4eba\u3060\u3051\u30ec\u30d9\u30eb\u30a2\u30c3\u30d7\u306a\u4ef6", "Ore dake Level Up na Ken");
+
+            var sceneTitles = SearchSceneTitles(movie);
+
+            sceneTitles.Should().Contain("Ore dake Level Up na Ken");
+        }
+
+        [Test]
+        public void AlternativeTitles_AsciiOriginalTitle_NoAltTitlesAdded()
+        {
+            var movie = MovieWithOriginalTitle("Stranger Things", "Dime Things");
+
+            var sceneTitles = SearchSceneTitles(movie);
+
+            sceneTitles.Should().NotContain("Dime Things");
+        }
+
+        [Test]
+        public void AlternativeTitles_MoreThanFive_LimitsToFive()
+        {
+            var movie = MovieWithOriginalTitle("\u4eba\u3060\u3051",
+                "Alt One", "Alt Two", "Alt Three", "Alt Four", "Alt Five", "Alt Six");
+
+            var sceneTitles = SearchSceneTitles(movie);
+
+            sceneTitles.Should().Contain("Alt One");
+            sceneTitles.Should().Contain("Alt Five");
+            sceneTitles.Should().NotContain("Alt Six");
+        }
+
+        [Test]
+        public void AlternativeTitles_DuplicateTitles_Deduped()
+        {
+            var movie = MovieWithOriginalTitle("\u4eba\u3060\u3051",
+                "Ore dake Level Up na Ken", "ore dake level up na ken");
+
+            var sceneTitles = SearchSceneTitles(movie);
+
+            sceneTitles.Count(t => t.Equals("Ore dake Level Up na Ken", StringComparison.OrdinalIgnoreCase)).Should().Be(1);
+        }
+
+        [Test]
+        public void AlternativeTitles_NullOriginalTitle_NoAltTitlesAdded()
+        {
+            var movie = MovieWithOriginalTitle(null, "Ore dake Level Up na Ken");
+
+            var sceneTitles = SearchSceneTitles(movie);
+
+            sceneTitles.Should().NotContain("Ore dake Level Up na Ken");
         }
     }
 }
