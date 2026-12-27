@@ -172,6 +172,19 @@ namespace NzbDrone.Core.Test.ImportList
         }
 
         [Test]
+        public void should_not_fetch_if_no_lists_are_enabled()
+        {
+            Mocker.GetMock<IImportListFactory>()
+                  .Setup(v => v.Enabled(It.IsAny<bool>()))
+                  .Returns(new List<IImportList>());
+
+            Subject.Execute(_commandAll);
+
+            Mocker.GetMock<IFetchAndParseImportList>()
+                  .Verify(v => v.Fetch(), Times.Never());
+        }
+
+        [Test]
         public void should_log_only_on_clean_library_if_config_value_logonly()
         {
             _importListFetch.Movies.ForEach(m => m.ListId = 1);
