@@ -45,7 +45,7 @@ namespace NzbDrone.Core.Movies
             _logger = logger;
         }
 
-        private MovieCollection RefreshCollectionInfo(int collectionId)
+        private MovieCollection RefreshCollectionInfo(int collectionId, HashSet<int> libraryIds)
         {
             // Get the movie before updating, that way any changes made to the movie after the refresh started,
             // but before this movie was refreshed won't be lost.
@@ -86,9 +86,20 @@ namespace NzbDrone.Core.Movies
             {
                 var existing = existingMetaForCollection.FirstOrDefault(e => e.TmdbId == remoteMovie.TmdbId);
 
-                if (existingMetaForCollection.Any(x => x.TmdbId == remoteMovie.TmdbId))
+                if (existing != null)
                 {
                     existingMetaForCollection.Remove(existing);
+                }
+
+                if (libraryIds.Contains(remoteMovie.TmdbId))
+                {
+                    existing ??= _movieMetadataService.FindByTmdbId(remoteMovie.TmdbId);
+
+                    // Collection entries can omit translated artwork. Library covers are synced by RefreshMovieService.
+                    if (existing != null)
+                    {
+                        remoteMovie.Images = existing.Images;
+                    }
                 }
 
                 updateList.Add(remoteMovie);
@@ -158,11 +169,13 @@ namespace NzbDrone.Core.Movies
 
         public void Execute(RefreshCollectionsCommand message)
         {
+            var libraryIds = _movieService.AllMovieTmdbIds().ToHashSet();
+
             if (message.CollectionIds.Any())
             {
                 foreach (var collectionId in message.CollectionIds)
                 {
-                    var newCollection = RefreshCollectionInfo(collectionId);
+                    var newCollection = RefreshCollectionInfo(collectionId, libraryIds);
                     SyncCollectionMovies(newCollection);
                 }
             }
@@ -178,7 +191,7 @@ namespace NzbDrone.Core.Movies
 
                         if (ShouldRefresh(collection) || message.Trigger == CommandTrigger.Manual)
                         {
-                            newCollection = RefreshCollectionInfo(collection.Id);
+                            newCollection = RefreshCollectionInfo(collection.Id, libraryIds);
                         }
 
                         SyncCollectionMovies(newCollection);

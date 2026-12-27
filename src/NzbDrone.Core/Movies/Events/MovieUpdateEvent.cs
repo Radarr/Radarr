@@ -6,9 +6,12 @@ namespace NzbDrone.Core.Movies.Events
     {
         public Movie Movie { get; private set; }
 
-        public MovieUpdatedEvent(Movie movie)
+        public bool PosterChanged { get; }
+
+        public MovieUpdatedEvent(Movie movie, bool posterChanged = false)
         {
             Movie = movie;
+            PosterChanged = posterChanged;
         }
     }
 }

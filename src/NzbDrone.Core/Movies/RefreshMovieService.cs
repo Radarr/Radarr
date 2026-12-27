@@ -6,6 +6,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Exceptions;
+using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Commands;
@@ -107,6 +108,8 @@ namespace NzbDrone.Core.Movies
             movieMetadata.ImdbId = movieInfo.ImdbId;
             movieMetadata.Overview = movieInfo.Overview;
             movieMetadata.Status = movieInfo.Status;
+            var previousPoster = movieMetadata.Images?.FirstOrDefault(i => i.CoverType == MediaCoverTypes.Poster)?.RemoteUrl;
+            var currentPoster = movieInfo.Images.FirstOrDefault(i => i.CoverType == MediaCoverTypes.Poster)?.RemoteUrl;
             movieMetadata.Images = movieInfo.Images;
             movieMetadata.CleanTitle = movieInfo.CleanTitle;
             movieMetadata.SortTitle = movieInfo.SortTitle;
@@ -169,7 +172,7 @@ namespace NzbDrone.Core.Movies
             movie.MovieMetadata = movieMetadata;
 
             _logger.Debug("Finished movie metadata refresh for {0}", movieMetadata.Title);
-            _eventAggregator.PublishEvent(new MovieUpdatedEvent(movie));
+            _eventAggregator.PublishEvent(new MovieUpdatedEvent(movie, previousPoster != currentPoster));
 
             return movie;
         }
