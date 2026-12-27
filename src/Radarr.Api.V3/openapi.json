@@ -12977,6 +12977,10 @@
           "enableColorImpairedMode": {
             "type": "boolean"
           },
+          "posterLanguage": {
+            "type": "integer",
+            "format": "int32"
+          },
           "movieInfoLanguage": {
             "type": "integer",
             "format": "int32"

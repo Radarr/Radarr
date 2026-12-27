@@ -1533,6 +1533,8 @@
   "Port": "Port",
   "PortNumber": "Port Number",
   "PostImportCategory": "Post-Import Category",
+  "PosterLanguage": "Poster Language",
+  "PosterLanguageHelpText": "Refresh movies to apply the preferred poster language. If a matching poster is unavailable, the default poster is used.",
   "PosterOptions": "Poster Options",
   "PosterSize": "Poster Size",
   "Posters": "Posters",

@@ -28,6 +28,10 @@ namespace Radarr.Api.V3.Config
                 .Must(value => Language.All.Any(o => o.Id == value))
                 .WithMessage("Invalid Movie Info Language ID");
 
+            SharedValidator.RuleFor(c => c.PosterLanguage)
+                .Must(value => value == 0 || value == -1 || Language.All.Any(o => o.Id > 0 && o.Id == value))
+                .WithMessage("Invalid Poster Language ID");
+
             SharedValidator.RuleFor(c => c.UILanguage)
                 .GreaterThanOrEqualTo(1)
                 .WithMessage("The UI Language value cannot be less than 1");

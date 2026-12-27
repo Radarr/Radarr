@@ -386,6 +386,12 @@ namespace NzbDrone.Core.Configuration
             set { SetValue("EnableColorImpairedMode", value); }
         }
 
+        public int PosterLanguage
+        {
+            get { return GetValueInt("PosterLanguage", 0); }
+            set { SetValue("PosterLanguage", value); }
+        }
+
         public int MovieInfoLanguage
         {
             get { return GetValueInt("MovieInfoLanguage", (int)Language.English); }

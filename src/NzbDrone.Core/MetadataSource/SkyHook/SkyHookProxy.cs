@@ -275,6 +275,31 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             movie.Genres = resource.Genres ?? new List<string>();
             movie.Keywords = resource.Keywords ?? new List<string>();
             movie.Images = resource.Images.Select(MapImage).ToList();
+            var posterLanguage = _configService.PosterLanguage;
+
+            if (posterLanguage == -1)
+            {
+                posterLanguage = _configService.MovieInfoLanguage;
+            }
+
+            if (posterLanguage == Language.Original.Id)
+            {
+                posterLanguage = movie.OriginalLanguage.Id;
+            }
+
+            if (posterLanguage > 0)
+            {
+                var poster = resource.Translations
+                    .Where(t => t.Images != null && IsoLanguages.Find(t.Language.ToLower())?.Language.Id == posterLanguage)
+                    .SelectMany(t => t.Images)
+                    .FirstOrDefault(i => string.Equals(i.CoverType, "poster", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(i.Url));
+
+                if (poster != null)
+                {
+                    movie.Images.RemoveAll(i => i.CoverType == MediaCoverTypes.Poster);
+                    movie.Images.Insert(0, MapImage(poster));
+                }
+            }
 
             movie.Recommendations = resource.Recommendations?.Select(r => r.TmdbId).ToList() ?? new List<int>();
 

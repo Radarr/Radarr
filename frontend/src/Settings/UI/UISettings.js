@@ -252,6 +252,22 @@ class UISettings extends Component {
                   </FormGroup>
 
                   <FormGroup>
+                    <FormLabel>{translate('PosterLanguage')}</FormLabel>
+                    <FormInputGroup
+                      type={inputTypes.LANGUAGE_SELECT}
+                      name="posterLanguage"
+                      values={[
+                        { key: 0, value: translate('Default') },
+                        { key: -1, value: translate('MovieInfoLanguage') },
+                        ...uiLanguages
+                      ]}
+                      helpText={translate('PosterLanguageHelpText')}
+                      onChange={onInputChange}
+                      {...settings.posterLanguage}
+                    />
+                  </FormGroup>
+
+                  <FormGroup>
                     <FormLabel>{translate('UiLanguage')}</FormLabel>
                     <FormInputGroup
                       type={inputTypes.LANGUAGE_SELECT}
