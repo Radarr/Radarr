@@ -8,6 +8,7 @@ using NzbDrone.Common.Http;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Languages;
+using NzbDrone.Core.Localization;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
@@ -26,7 +27,8 @@ public class IndexerBaseFixture : CoreTest<IndexerBase<TestIndexerSettings>>
             new Mock<IIndexerStatusService>().Object,
             new Mock<IConfigService>().Object,
             new Mock<IParsingService>().Object,
-            new Mock<Logger>().Object)
+            new Mock<Logger>().Object,
+            new Mock<ILocalizationService>().Object)
         {
             Definition = new IndexerDefinition
             {

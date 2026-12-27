@@ -35,10 +35,10 @@ namespace NzbDrone.Core.Indexers.TorrentPotato
         [FieldDefinition(0, Label = "IndexerSettingsApiUrl", Advanced = true, HelpText = "IndexerSettingsApiUrlHelpText")]
         public string BaseUrl { get; set; }
 
-        [FieldDefinition(1, Label = "Username", HelpText = "The username you use at your indexer.", Privacy = PrivacyLevel.UserName)]
+        [FieldDefinition(1, Label = "Username", HelpText = "IndexerTorrentPotatoSettingsUsernameHelpText", Privacy = PrivacyLevel.UserName)]
         public string User { get; set; }
 
-        [FieldDefinition(2, Label = "IndexerSettingsPasskey", HelpText = "The password you use at your Indexer.", Privacy = PrivacyLevel.Password)]
+        [FieldDefinition(2, Label = "IndexerSettingsPasskey", HelpText = "IndexerTorrentPotatoSettingsPasskeyHelpText", Privacy = PrivacyLevel.Password)]
         public string Passkey { get; set; }
 
         [FieldDefinition(3, Type = FieldType.Number, Label = "IndexerSettingsMinimumSeeders", HelpText = "IndexerSettingsMinimumSeedersHelpText", Advanced = true)]
