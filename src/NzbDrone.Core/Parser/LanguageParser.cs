@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -11,8 +12,10 @@ using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.Parser
 {
-    public static class LanguageParser
+    public static partial class LanguageParser
     {
+        private const string RegionalSubtitleCodePattern = "[a-z]{2}-(?:[a-z]{2}|[0-9]{3})";
+
         private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(LanguageParser));
 
         private static readonly Regex LanguageRegex = new Regex(@"(?:\W|_|^)(?<english>\beng\b)|
@@ -58,11 +61,26 @@ namespace NzbDrone.Core.Parser
         private static readonly Regex GermanDualLanguageRegex = new(@"(?<!WEB[-_. ]?)\bDL\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex GermanMultiLanguageRegex = new(@"\bML\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        private static readonly Regex SubtitleLanguageRegex = new Regex(".+?([-_. ](?<tags>forced|foreign|default|cc|psdh|sdh))*[-_. ](?<iso_code>[a-z]{2,3})([-_. ](?<tags>forced|foreign|default|cc|psdh|sdh))*$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly TimeSpan SubtitleRegexTimeout = TimeSpan.FromSeconds(2);
 
-        private static readonly Regex SubtitleLanguageTitleRegex = new Regex(@".+?(\.((?<tags1>forced|foreign|default|cc|psdh|sdh)|(?<iso_code>[a-z]{2,3})))*[-_. ](?<title>[^.]*)(\.((?<tags2>forced|foreign|default|cc|psdh|sdh)|(?<iso_code>[a-z]{2,3})))*$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex SubtitleLanguageRegex = CreateSubtitleLanguageRegex("[a-z]{2,3}");
+        private static readonly Regex RegionalSubtitleLanguageRegex = CreateSubtitleLanguageRegex(RegionalSubtitleCodePattern);
 
-        private static readonly Regex SubtitleTitleRegex = new Regex(@"^((?<title>.+) - )?(?<copy>(?<!\d+)\d{1,3}(?!\d+))$", RegexOptions.Compiled);
+        private static readonly Regex SubtitleLanguageTitleRegex = CreateSubtitleLanguageTitleRegex("[a-z]{2,3}");
+        private static readonly Regex RegionalSubtitleLanguageTitleRegex = CreateSubtitleLanguageTitleRegex(RegionalSubtitleCodePattern);
+
+        [GeneratedRegex(@"^((?<title>.+) - )?(?<copy>(?<!\d+)\d{1,3}(?!\d+))$", RegexOptions.None, 2000)]
+        private static partial Regex SubtitleTitleRegex();
+
+        private static Regex CreateSubtitleLanguageRegex(string codePattern)
+        {
+            return new Regex($".+?([-_. ](?<tags>forced|foreign|default|cc|psdh|sdh))*[-_. ](?<iso_code>{codePattern})([-_. ](?<tags>forced|foreign|default|cc|psdh|sdh))*$", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, SubtitleRegexTimeout);
+        }
+
+        private static Regex CreateSubtitleLanguageTitleRegex(string languageCodePattern)
+        {
+            return new Regex($@".+?(\.((?<tags1>forced|foreign|default|cc|psdh|sdh)|(?<iso_code>{languageCodePattern})))*[-_. ](?<title>[^.]*)(\.((?<tags2>forced|foreign|default|cc|psdh|sdh)|(?<iso_code>{languageCodePattern})))*$", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, SubtitleRegexTimeout);
+        }
 
         public static List<Language> ParseLanguages(string title)
         {
@@ -479,25 +497,6 @@ namespace NzbDrone.Core.Parser
             return languages.DistinctBy(l => (int)l).ToList();
         }
 
-        public static List<string> ParseLanguageTags(string fileName)
-        {
-            try
-            {
-                var simpleFilename = Path.GetFileNameWithoutExtension(fileName);
-                var match = SubtitleLanguageRegex.Match(simpleFilename);
-                var languageTags = match.Groups["tags"].Captures
-                    .Where(tag => !tag.Value.Empty())
-                    .Select(tag => tag.Value.ToLower());
-                return languageTags.ToList();
-            }
-            catch (Exception ex)
-            {
-                Logger.Debug(ex, "Failed parsing language tags from subtitle file: {0}", fileName);
-            }
-
-            return new List<string>();
-        }
-
         public static Language ParseSubtitleLanguage(string fileName)
         {
             try
@@ -505,12 +504,18 @@ namespace NzbDrone.Core.Parser
                 Logger.Debug("Parsing language from subtitle file: {0}", fileName);
 
                 var simpleFilename = Path.GetFileNameWithoutExtension(fileName);
+                var regionalMatch = MatchRegionalSubtitleSuffix(simpleFilename);
+                if (regionalMatch.Success)
+                {
+                    return IsoLanguages.FindRegionalSubtitleLanguage(regionalMatch.Groups["iso_code"].Value).Language;
+                }
+
                 var languageMatch = SubtitleLanguageRegex.Match(simpleFilename);
 
                 if (languageMatch.Success)
                 {
                     var isoCode = languageMatch.Groups["iso_code"].Value;
-                    var isoLanguage = IsoLanguages.Find(isoCode.ToLower());
+                    var isoLanguage = IsoLanguages.Find(isoCode);
 
                     return isoLanguage?.Language ?? Language.Unknown;
                 }
@@ -533,20 +538,44 @@ namespace NzbDrone.Core.Parser
             return Language.Unknown;
         }
 
+        public static string ParseRegionalSubtitleCode(string fileName)
+        {
+            var match = MatchRegionalSubtitleSuffix(Path.GetFileNameWithoutExtension(fileName));
+
+            return match.Success ? IsoLanguages.GetCanonicalRegionalSubtitleCode(match.Groups["iso_code"].Value) : null;
+        }
+
         public static SubtitleTitleInfo ParseBasicSubtitle(string fileName)
         {
             return new SubtitleTitleInfo
             {
                 TitleFirst = false,
                 LanguageTags = ParseLanguageTags(fileName),
-                Language = ParseSubtitleLanguage(fileName)
+                Language = ParseSubtitleLanguage(fileName),
+                RegionalCode = ParseRegionalSubtitleCode(fileName)
             };
         }
 
         public static SubtitleTitleInfo ParseSubtitleLanguageInformation(string fileName)
         {
             var simpleFilename = Path.GetFileNameWithoutExtension(fileName);
-            var matchTitle = SubtitleLanguageTitleRegex.Match(simpleFilename);
+            var suffixCode = MatchRegionalSubtitleSuffix(simpleFilename).Groups["iso_code"];
+            var matchTitle = RegionalSubtitleLanguageTitleRegex.Match(simpleFilename);
+            var regionalCode = matchTitle.Groups["iso_code"];
+            var regionalLanguage = IsoLanguages.FindRegionalSubtitleLanguage(regionalCode.Value);
+
+            // Keep the last explicit language when a filename also contains a regional-looking title.
+            var shortCode = SubtitleLanguageRegex.Match(simpleFilename).Groups["iso_code"];
+            if (suffixCode.Success && (regionalCode.Index != suffixCode.Index || matchTitle.Groups["title"].Index >= suffixCode.Index))
+            {
+                return ParseBasicSubtitle(fileName);
+            }
+
+            if (regionalLanguage == null || (!suffixCode.Success && shortCode.Success && shortCode.Index > regionalCode.Index))
+            {
+                matchTitle = SubtitleLanguageTitleRegex.Match(simpleFilename);
+                regionalLanguage = null;
+            }
 
             if (!matchTitle.Groups["title"].Success || (matchTitle.Groups["iso_code"].Captures.Count is var languageCodeNumber && languageCodeNumber != 1))
             {
@@ -556,7 +585,7 @@ namespace NzbDrone.Core.Parser
             }
 
             var isoCode = matchTitle.Groups["iso_code"].Value;
-            var isoLanguage = IsoLanguages.Find(isoCode.ToLower());
+            var isoLanguage = regionalLanguage ?? IsoLanguages.Find(isoCode);
 
             var language = isoLanguage?.Language ?? Language.Unknown;
 
@@ -564,7 +593,7 @@ namespace NzbDrone.Core.Parser
                 .Union(matchTitle.Groups["tags2"].Captures)
                 .Cast<Capture>()
                 .Where(tag => !tag.Value.Empty())
-                .Select(tag => tag.Value.ToLower());
+                .Select(tag => CultureInfo.InvariantCulture.TextInfo.ToLower(tag.Value));
             var rawTitle = matchTitle.Groups["title"].Value;
 
             var subtitleTitleInfo = new SubtitleTitleInfo
@@ -572,7 +601,8 @@ namespace NzbDrone.Core.Parser
                 TitleFirst = matchTitle.Groups["tags1"].Captures.Empty(),
                 LanguageTags = languageTags.ToList(),
                 RawTitle = rawTitle,
-                Language = language
+                Language = language,
+                RegionalCode = regionalLanguage != null ? IsoLanguages.GetCanonicalRegionalSubtitleCode(isoCode) : null
             };
 
             UpdateTitleAndCopyFromTitle(subtitleTitleInfo);
@@ -587,7 +617,7 @@ namespace NzbDrone.Core.Parser
                 subtitleTitleInfo.Title = null;
                 subtitleTitleInfo.Copy = 0;
             }
-            else if (SubtitleTitleRegex.Match(subtitleTitleInfo.RawTitle) is var match && match.Success)
+            else if (SubtitleTitleRegex().Match(subtitleTitleInfo.RawTitle) is var match && match.Success)
             {
                 subtitleTitleInfo.Title = match.Groups["title"].Success ? match.Groups["title"].ToString() : null;
                 subtitleTitleInfo.Copy = int.Parse(match.Groups["copy"].ToString());
@@ -597,6 +627,35 @@ namespace NzbDrone.Core.Parser
                 subtitleTitleInfo.Title = subtitleTitleInfo.RawTitle;
                 subtitleTitleInfo.Copy = 0;
             }
+        }
+
+        public static List<string> ParseLanguageTags(string fileName)
+        {
+            try
+            {
+                var simpleFilename = Path.GetFileNameWithoutExtension(fileName);
+                var regionalMatch = MatchRegionalSubtitleSuffix(simpleFilename);
+                var match = regionalMatch.Success ? regionalMatch : SubtitleLanguageRegex.Match(simpleFilename);
+                var languageTags = match.Groups["tags"].Captures
+                    .Where(tag => !tag.Value.Empty())
+                    .Select(tag => CultureInfo.InvariantCulture.TextInfo.ToLower(tag.Value));
+                return languageTags.ToList();
+            }
+            catch (Exception ex)
+            {
+                Logger.Debug(ex, "Failed parsing language tags from subtitle file: {0}", fileName);
+            }
+
+            return new List<string>();
+        }
+
+        private static Match MatchRegionalSubtitleSuffix(string simpleFilename)
+        {
+            var match = RegionalSubtitleLanguageRegex.Match(simpleFilename);
+
+            return match.Success && IsoLanguages.FindRegionalSubtitleLanguage(match.Groups["iso_code"].Value) != null
+                ? match
+                : Match.Empty;
         }
     }
 }

@@ -42,7 +42,12 @@ namespace NzbDrone.Core.MediaFiles.MovieImport.Aggregation.Aggregators
             var movieFileTitle = Path.GetFileNameWithoutExtension(fileNameBeforeRename ?? movieFile.RelativePath);
             var originalMovieFileTitle = Path.GetFileNameWithoutExtension(movieFile.OriginalFilePath) ?? string.Empty;
 
-            if (subtitleTitleInfo.TitleFirst && (movieFileTitle.Contains(subtitleTitleInfo.RawTitle, StringComparison.OrdinalIgnoreCase) || originalMovieFileTitle.Contains(subtitleTitleInfo.RawTitle, StringComparison.OrdinalIgnoreCase)))
+            // A title or copy placed after the video basename belongs to the subtitle.
+            var hasExplicitRegionalTitle = subtitleTitleInfo.RawTitle != null &&
+                                           subtitleTitleInfo.RegionalCode != null &&
+                                           Path.GetFileNameWithoutExtension(path).StartsWith($"{movieFileTitle}.{subtitleTitleInfo.RawTitle}.", StringComparison.OrdinalIgnoreCase);
+
+            if (subtitleTitleInfo.TitleFirst && !hasExplicitRegionalTitle && (movieFileTitle.Contains(subtitleTitleInfo.RawTitle, StringComparison.OrdinalIgnoreCase) || originalMovieFileTitle.Contains(subtitleTitleInfo.RawTitle, StringComparison.OrdinalIgnoreCase)))
             {
                 _logger.Debug("Subtitle title '{0}' is in movie file title '{1}'. Removing from subtitle title.", subtitleTitleInfo.RawTitle, movieFileTitle);
 

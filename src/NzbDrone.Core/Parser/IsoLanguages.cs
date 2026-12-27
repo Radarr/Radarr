@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Organizer;
@@ -71,16 +72,40 @@ namespace NzbDrone.Core.Parser
                                                                new IsoLanguage("ga", "", "gle", "Irish", Language.Irish)
                                                            };
 
-        private static readonly Dictionary<string, Language> AlternateIsoCodeMappings = new()
+        // Keep the existing short code for the default language. Add a region only
+        // when a different language in the catalog would otherwise use the same code.
+        private static readonly IReadOnlyDictionary<Language, string> RegionalSubtitleCodes = All
+            .GroupBy(language => language.TwoLetterCode)
+            .SelectMany(group => group.Skip(1).Where(language => language.Language != group.First().Language &&
+                                                               !string.IsNullOrEmpty(language.CountryCode)))
+            .ToDictionary(language => language.Language,
+                          language => $"{language.TwoLetterCode}-{language.CountryCode.ToUpperInvariant()}");
+
+        private static readonly HashSet<string> SubtitleCultures = CultureInfo.GetCultures(CultureTypes.SpecificCultures)
+            .Select(culture => culture.Name)
+            .Concat(RegionalSubtitleCodes.Values)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        private static readonly Dictionary<string, Language> AlternateIsoCodeMappings = new(StringComparer.OrdinalIgnoreCase)
         {
             { "cn", Language.Chinese },
             { "mo", Language.Romanian },
         };
 
+        public static string GetSubtitleCode(Language language)
+        {
+            if (language == null)
+            {
+                return null;
+            }
+
+            return RegionalSubtitleCodes.TryGetValue(language, out var code) ? code : Get(language)?.TwoLetterCode;
+        }
+
         public static IsoLanguage Find(string isoCode)
         {
             var isoArray = isoCode.Split('-');
-            var langCode = isoArray[0].ToLowerInvariant();
+            var langCode = CultureInfo.InvariantCulture.TextInfo.ToLower(isoArray[0]);
 
             if (AlternateIsoCodeMappings.TryGetValue(isoCode, out var alternateLanguage))
             {
@@ -93,8 +118,8 @@ namespace NzbDrone.Core.Parser
 
                 if (isoArray.Length > 1)
                 {
-                    isoLanguages = isoLanguages.Any(l => l.CountryCode == isoArray[1].ToLowerInvariant()) ?
-                        isoLanguages.Where(l => l.CountryCode == isoArray[1].ToLowerInvariant()).ToList() :
+                    isoLanguages = isoLanguages.Any(l => string.Equals(l.CountryCode, isoArray[1], StringComparison.OrdinalIgnoreCase)) ?
+                        isoLanguages.Where(l => string.Equals(l.CountryCode, isoArray[1], StringComparison.OrdinalIgnoreCase)).ToList() :
                         isoLanguages.Where(l => string.IsNullOrEmpty(l.CountryCode)).ToList();
                 }
 
@@ -122,6 +147,43 @@ namespace NzbDrone.Core.Parser
         public static IsoLanguage FindByName(string name)
         {
             return All.FirstOrDefault(l => l.EnglishName.Equals(name.Trim(), StringComparison.InvariantCultureIgnoreCase));
+        }
+
+        // Resolve an explicit locale separately from the default code used to write a language.
+        internal static IsoLanguage FindRegionalSubtitleLanguage(string code)
+        {
+            var canonicalCode = GetCanonicalRegionalSubtitleCode(code);
+            return canonicalCode == null ? null : Find(canonicalCode) ?? Find(canonicalCode[..2]);
+        }
+
+        internal static string GetCanonicalRegionalSubtitleCode(string code)
+        {
+            if (SubtitleCultures.TryGetValue(code, out var canonicalCode))
+            {
+                return canonicalCode;
+            }
+
+            if (code.Length is not (5 or 6) || code[2] != '-')
+            {
+                return null;
+            }
+
+            // Minimal ICU installations can have region data without the corresponding culture.
+            var regionCode = code[3..];
+            try
+            {
+                var region = new RegionInfo(regionCode);
+                if (string.Equals(regionCode, region.TwoLetterISORegionName, StringComparison.OrdinalIgnoreCase))
+                {
+                    return $"{CultureInfo.InvariantCulture.TextInfo.ToLower(code[..2])}-{region.TwoLetterISORegionName}";
+                }
+            }
+            catch (ArgumentException)
+            {
+                // An unrecognized region is not a regional subtitle suffix.
+            }
+
+            return null;
         }
     }
 }
