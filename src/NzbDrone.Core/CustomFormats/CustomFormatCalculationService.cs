@@ -42,6 +42,7 @@ namespace NzbDrone.Core.CustomFormats
                 Movie = remoteMovie.Movie,
                 Size = size,
                 Languages = remoteMovie.Languages,
+                Indexer = remoteMovie.Release?.Indexer,
                 IndexerFlags = remoteMovie.Release?.IndexerFlags ?? 0
             };
 
