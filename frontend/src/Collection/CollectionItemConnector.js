@@ -1,4 +1,3 @@
-import moment from 'moment';
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
@@ -24,8 +23,8 @@ function createMapStateToProps() {
         ...collection,
         movies: [...collection.movies].sort(
           (a, b) =>
-            moment(b.inCinemas).unix() - moment(a.inCinemas).unix() ||
-            b.year - a.year
+            b.year - a.year ||
+            b.sortTitle.localeCompare(a.sortTitle, undefined, { numeric: true })
         ),
         genres: Array.from(new Set(allGenres))
       };
