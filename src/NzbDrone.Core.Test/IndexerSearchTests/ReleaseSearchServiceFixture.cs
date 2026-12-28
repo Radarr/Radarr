@@ -10,6 +10,7 @@ using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.IndexerSearch;
 using NzbDrone.Core.IndexerSearch.Definitions;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.Movies;
 using NzbDrone.Core.Movies.AlternativeTitles;
 using NzbDrone.Core.Movies.Translations;
@@ -159,12 +160,13 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             criteria.Count.Should().Be(0);
         }
 
-        private Movie MovieWithOriginalTitle(string originalTitle, params string[] alternativeTitles)
+        private Movie MovieWithOriginalTitle(string originalTitle, Language originalLanguage, params (string Title, Language Language)[] alternativeTitles)
         {
             _movie.MovieMetadata.Value.Title = "Solo Leveling";
             _movie.MovieMetadata.Value.OriginalTitle = originalTitle;
+            _movie.MovieMetadata.Value.OriginalLanguage = originalLanguage;
             _movie.MovieMetadata.Value.AlternativeTitles = alternativeTitles
-                .Select(t => new AlternativeTitle(t))
+                .Select(t => new AlternativeTitle(t.Title) { Language = t.Language })
                 .ToList();
 
             return _movie;
@@ -180,9 +182,12 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
-        public void AlternativeTitles_NonAsciiOriginalTitle_LatinAltTitlesAdded()
+        public void AlternativeTitles_NonAsciiOriginalTitle_OriginalLanguageAltTitlesAdded()
         {
-            var movie = MovieWithOriginalTitle("\u4eba\u3060\u3051\u30ec\u30d9\u30eb\u30a2\u30c3\u30d7\u306a\u4ef6", "Ore dake Level Up na Ken");
+            var movie = MovieWithOriginalTitle(
+                "\u4eba\u3060\u3051\u30ec\u30d9\u30eb\u30a2\u30c3\u30d7\u306a\u4ef6",
+                Language.Japanese,
+                ("Ore dake Level Up na Ken", Language.Japanese));
 
             var sceneTitles = SearchSceneTitles(movie);
 
@@ -192,7 +197,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         [Test]
         public void AlternativeTitles_AsciiOriginalTitle_NoAltTitlesAdded()
         {
-            var movie = MovieWithOriginalTitle("Stranger Things", "Dime Things");
+            var movie = MovieWithOriginalTitle("Stranger Things", Language.English, ("Dime Things", Language.English));
 
             var sceneTitles = SearchSceneTitles(movie);
 
@@ -200,23 +205,23 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
-        public void AlternativeTitles_MoreThanFive_LimitsToFive()
+        public void AlternativeTitles_DifferentLanguage_NotAdded()
         {
-            var movie = MovieWithOriginalTitle("\u4eba\u3060\u3051",
-                "Alt One", "Alt Two", "Alt Three", "Alt Four", "Alt Five", "Alt Six");
+            var movie = MovieWithOriginalTitle("\u4eba\u3060\u3051", Language.Japanese, ("Stranger Things", Language.English));
 
             var sceneTitles = SearchSceneTitles(movie);
 
-            sceneTitles.Should().Contain("Alt One");
-            sceneTitles.Should().Contain("Alt Five");
-            sceneTitles.Should().NotContain("Alt Six");
+            sceneTitles.Should().NotContain("Stranger Things");
         }
 
         [Test]
         public void AlternativeTitles_DuplicateTitles_Deduped()
         {
-            var movie = MovieWithOriginalTitle("\u4eba\u3060\u3051",
-                "Ore dake Level Up na Ken", "ore dake level up na ken");
+            var movie = MovieWithOriginalTitle(
+                "\u4eba\u3060\u3051",
+                Language.Japanese,
+                ("Ore dake Level Up na Ken", Language.Japanese),
+                ("ore dake level up na ken", Language.Japanese));
 
             var sceneTitles = SearchSceneTitles(movie);
 
@@ -224,9 +229,46 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
+        public void AlternativeTitles_RealJjk0TmdbData_BestRomajiSurvivesTake5()
+        {
+            // Real TMDB alternative_titles for tmdb=810693 (Jujutsu Kaisen 0),
+            // fetched from api.radarr.video/v1/movie/810693 on 2026-12-28, in TMDB order.
+            var movie = Builder<Movie>.CreateNew().Build();
+            movie.MovieMetadata.Value.Title = "Jujutsu Kaisen 0";
+            movie.MovieMetadata.Value.OriginalTitle = "劇場版 呪術廻戦 0";
+            movie.MovieMetadata.Value.OriginalLanguage = Language.Japanese;
+            movie.MovieMetadata.Value.AlternativeTitles = new List<AlternativeTitle>
+            {
+                new AlternativeTitle("Gekijō-ban Jujutsu Kaisen 0") { Language = Language.Japanese },
+                new AlternativeTitle("Gekijou-ban Jujutsu Kaisen 0") { Language = Language.Japanese },
+                new AlternativeTitle("Jujutsu Kaisen 0: The Movie") { Language = Language.English },
+                new AlternativeTitle("呪術廻戦 0") { Language = Language.Japanese },
+                new AlternativeTitle("JUJUTSU KAISEN 0: THE MOVIE") { Language = Language.English },
+                new AlternativeTitle("Jujutsu Kaisen 0: Film") { Language = Language.English },
+                new AlternativeTitle("Jujutsu Kaisen Zero") { Language = Language.English },
+                new AlternativeTitle("JJK0") { Language = Language.English },
+                new AlternativeTitle("咒术回战剧场版1：零") { Language = Language.Chinese },
+                new AlternativeTitle("劇場版呪術廻戦0") { Language = Language.Japanese },
+                new AlternativeTitle("Jujutsu Kaisen 0: La película") { Language = Language.Spanish },
+                new AlternativeTitle("มหาเวทย์ผนึกมาร ซีโร่ เดอะมูฟวี่") { Language = Language.Thai },
+                new AlternativeTitle("МАГИЧЕСКАЯ БИТВА 0") { Language = Language.Russian },
+                new AlternativeTitle("咒术回战 0") { Language = Language.Chinese },
+                new AlternativeTitle("『劇場版 呪術廻戦 0』-復活上映-本予告") { Language = Language.Japanese },
+                new AlternativeTitle("Gekijouban Jujutsu Kaisen 0") { Language = Language.Japanese },
+                new AlternativeTitle("Jujutsu Kaisen 0") { Language = Language.English },
+            };
+
+            var sceneTitles = SearchSceneTitles(movie);
+
+            // The plain-ASCII romaji is the form indexers/release names actually use;
+            // it must survive the language filter + Take(5).
+            sceneTitles.Should().Contain("Gekijouban Jujutsu Kaisen 0");
+        }
+
+        [Test]
         public void AlternativeTitles_NullOriginalTitle_NoAltTitlesAdded()
         {
-            var movie = MovieWithOriginalTitle(null, "Ore dake Level Up na Ken");
+            var movie = MovieWithOriginalTitle(null, Language.Japanese, ("Ore dake Level Up na Ken", Language.Japanese));
 
             var sceneTitles = SearchSceneTitles(movie);
 

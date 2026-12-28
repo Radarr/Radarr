@@ -70,8 +70,10 @@ namespace NzbDrone.Core.Movies.AlternativeTitles
             // Then make sure none of them are the same as the main title.
             titles = titles.Where(t => t.CleanTitle != movieMetadata.CleanTitle).ToList();
 
-            // Then make sure they are all distinct titles
-            titles = titles.DistinctBy(t => t.CleanTitle).ToList();
+            // Then make sure they are all distinct titles, preferring the original language
+            titles = titles.GroupBy(t => t.CleanTitle)
+                           .Select(g => g.FirstOrDefault(t => t.Language == movieMetadata.OriginalLanguage) ?? g.First())
+                           .ToList();
 
             // Make sure we are not adding titles that exist for other movies (until language PR goes in)
             var allTitlesByCleanTitles = _titleRepo.FindByCleanTitles(titles.Select(t => t.CleanTitle).ToList());
