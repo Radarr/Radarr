@@ -59,11 +59,13 @@ onmessage = function (e) {
     return;
   }
 
-  if ('publicPath' in e.data && e.data.publicPath) {
-    /* eslint-disable no-undef, @typescript-eslint/ban-ts-comment */
-    // @ts-ignore 2304
-    __webpack_public_path__ = e.data.publicPath;
-    /* eslint-enable no-undef, @typescript-eslint/ban-ts-comment */
+  if ('publicPath' in e.data) {
+    if (e.data.publicPath) {
+      /* eslint-disable no-undef, @typescript-eslint/ban-ts-comment */
+      // @ts-ignore 2304
+      __webpack_public_path__ = e.data.publicPath;
+      /* eslint-enable no-undef, @typescript-eslint/ban-ts-comment */
+    }
     return;
   }
 
