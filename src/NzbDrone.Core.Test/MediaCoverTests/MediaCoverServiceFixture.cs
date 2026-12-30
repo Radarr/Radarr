@@ -7,7 +7,9 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnvironmentInfo;
+using NzbDrone.Common.Http;
 using NzbDrone.Core.MediaCover;
+using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Movies;
 using NzbDrone.Core.Movies.Events;
 using NzbDrone.Core.Test.Framework;
@@ -146,16 +148,32 @@ namespace NzbDrone.Core.Test.MediaCoverTests
         [Test]
         public void should_replace_poster_and_thumbnails_when_url_changes_even_if_size_matches()
         {
-            Mocker.GetMock<ICoverExistsSpecification>()
-                  .Setup(v => v.AlreadyExists(It.IsAny<string>(), It.IsAny<string>()))
-                  .Returns(true);
+            const string poster = "https://example.com/fr.jpg";
+            const string fanart = "https://example.com/background.jpg";
+            _movie.MovieMetadata.Value.Images = [new(MediaCoverTypes.Poster, poster), new(MediaCoverTypes.Fanart, fanart)];
+            Mocker.GetMock<IDiskProvider>().Setup(d => d.FileExists(It.IsAny<string>())).Returns(true);
+            Mocker.GetMock<IDiskProvider>().Setup(d => d.GetFileSize(It.IsAny<string>())).Returns(100);
+            var http = Mocker.GetMock<IHttpClient>();
+            http.Setup(h => h.Head(It.IsAny<HttpRequest>()))
+                .Returns(new HttpResponse(null, new HttpHeader { ContentLength = 100 }, ""));
+            Mocker.SetConstant<ICoverExistsSpecification>(Mocker.Resolve<CoverAlreadyExistsSpecification>());
 
-            Subject.HandleAsync(new MovieUpdatedEvent(_movie, posterChanged: true));
+            Subject.HandleAsync(new MovieUpdatedEvent(_movie,
+            [
+                new(MediaCoverTypes.Fanart, fanart) { Url = "/MediaCover/2/fanart.jpg" },
+                new(MediaCoverTypes.Poster, "https://example.com/en.jpg")
+            ]));
 
-            Mocker.GetMock<ICoverExistsSpecification>()
-                  .Verify(v => v.AlreadyExists(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
-            Mocker.GetMock<IImageResizer>()
-                  .Verify(v => v.Resize(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()), Times.Exactly(2));
+            var path = Subject.GetCoverPath(_movie.Id, MediaCoverTypes.Poster);
+            http.Verify(h => h.DownloadFile(poster, path), Times.Once());
+            http.Verify(h => h.Head(It.Is<HttpRequest>(r => r.Url.ToString() == fanart)), Times.Once());
+            http.VerifyNoOtherCalls();
+
+            var resizer = Mocker.GetMock<IImageResizer>();
+            resizer.Verify(r => r.Resize(path, Subject.GetCoverPath(_movie.Id, MediaCoverTypes.Poster, 500), 500), Times.Once());
+            resizer.Verify(r => r.Resize(path, Subject.GetCoverPath(_movie.Id, MediaCoverTypes.Poster, 250), 250), Times.Once());
+            resizer.VerifyNoOtherCalls();
+            Mocker.GetMock<IEventAggregator>().Verify(a => a.PublishEvent(It.Is<MediaCoversUpdatedEvent>(e => e.Updated)), Times.Once());
         }
 
         [Test]

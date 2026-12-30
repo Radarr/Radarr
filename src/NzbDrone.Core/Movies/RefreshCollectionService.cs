@@ -54,7 +54,6 @@ namespace NzbDrone.Core.Movies
             _logger.ProgressInfo("Updating info for {0}", collection.Title);
 
             MovieCollection collectionInfo;
-            List<MovieMetadata> movies;
 
             try
             {
@@ -75,38 +74,24 @@ namespace NzbDrone.Core.Movies
             collection.LastInfoSync = DateTime.UtcNow;
             collection.Images = collectionInfo.Images;
 
-            movies = collectionInfo.Movies;
-            movies.ForEach(x => x.CollectionTmdbId = collection.TmdbId);
+            var remaining = _movieMetadataService.GetMoviesByCollectionTmdbId(collection.TmdbId)
+                .ToDictionary(m => m.TmdbId);
 
-            var existingMetaForCollection = _movieMetadataService.GetMoviesByCollectionTmdbId(collection.TmdbId);
-
-            var updateList = new List<MovieMetadata>();
-
-            foreach (var remoteMovie in movies)
+            foreach (var movie in collectionInfo.Movies)
             {
-                var existing = existingMetaForCollection.FirstOrDefault(e => e.TmdbId == remoteMovie.TmdbId);
+                movie.CollectionTmdbId = collection.TmdbId;
+                remaining.Remove(movie.TmdbId, out var existing);
 
-                if (existing != null)
+                // Collection entries can omit translated artwork. RefreshMovieService owns library covers.
+                if (libraryIds.Contains(movie.TmdbId))
                 {
-                    existingMetaForCollection.Remove(existing);
+                    existing ??= _movieMetadataService.FindByTmdbId(movie.TmdbId);
+                    movie.Images = existing?.Images ?? movie.Images;
                 }
-
-                if (libraryIds.Contains(remoteMovie.TmdbId))
-                {
-                    existing ??= _movieMetadataService.FindByTmdbId(remoteMovie.TmdbId);
-
-                    // Collection entries can omit translated artwork. Library covers are synced by RefreshMovieService.
-                    if (existing != null)
-                    {
-                        remoteMovie.Images = existing.Images;
-                    }
-                }
-
-                updateList.Add(remoteMovie);
             }
 
-            _movieMetadataService.UpsertMany(updateList);
-            _movieMetadataService.DeleteMany(existingMetaForCollection);
+            _movieMetadataService.UpsertMany(collectionInfo.Movies);
+            _movieMetadataService.DeleteMany(remaining.Values.ToList());
 
             _logger.Debug("Finished collection refresh for {0}", collection.Title);
 

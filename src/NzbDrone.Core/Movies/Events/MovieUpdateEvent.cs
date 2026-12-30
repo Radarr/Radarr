@@ -1,4 +1,5 @@
-﻿using NzbDrone.Common.Messaging;
+﻿using System.Collections.Generic;
+using NzbDrone.Common.Messaging;
 
 namespace NzbDrone.Core.Movies.Events
 {
@@ -6,12 +7,12 @@ namespace NzbDrone.Core.Movies.Events
     {
         public Movie Movie { get; private set; }
 
-        public bool PosterChanged { get; }
+        public IReadOnlyCollection<MediaCover.MediaCover> PreviousImages { get; }
 
-        public MovieUpdatedEvent(Movie movie, bool posterChanged = false)
+        public MovieUpdatedEvent(Movie movie, IReadOnlyCollection<MediaCover.MediaCover> previousImages = null)
         {
             Movie = movie;
-            PosterChanged = posterChanged;
+            PreviousImages = previousImages;
         }
     }
 }
