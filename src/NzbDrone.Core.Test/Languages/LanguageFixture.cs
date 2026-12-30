@@ -72,6 +72,7 @@ namespace NzbDrone.Core.Test.Languages
                 new object[] { 57, Language.Georgian },
                 new object[] { 58, Language.Irish },
                 new object[] { 59, Language.Gujarati },
+                new object[] { 60, Language.Punjabi },
             };
 
         public static object[] ToIntCases =
@@ -138,6 +139,7 @@ namespace NzbDrone.Core.Test.Languages
                 new object[] { Language.Georgian, 57 },
                 new object[] { Language.Irish, 58 },
                 new object[] { Language.Gujarati, 59 },
+                new object[] { Language.Punjabi, 60 },
             };
 
         [Test]

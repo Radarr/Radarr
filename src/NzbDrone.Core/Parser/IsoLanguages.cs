@@ -70,6 +70,7 @@ namespace NzbDrone.Core.Parser
                                                                new IsoLanguage("ka", "", "kat", "Georgian", Language.Georgian),
                                                                new IsoLanguage("ga", "", "gle", "Irish", Language.Irish),
                                                                new IsoLanguage("gu", "", "guj", "Gujarati", Language.Gujarati),
+                                                               new IsoLanguage("pa", "", "pan", "Punjabi", Language.Punjabi),
                                                            };
 
         private static readonly Dictionary<string, Language> AlternateIsoCodeMappings = new()

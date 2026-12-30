@@ -550,6 +550,14 @@ namespace NzbDrone.Core.Test.ParserTests
             result.Should().Contain(Language.Gujarati);
         }
 
+        [TestCase("Movie.Title.2016.Punjabi.WEB-DL.h264")]
+        [TestCase("Movie Title (2026) 720p WEB-HDRip x264 [Dual Audio] [Punjabi DD 5.1 - Hindi 5.1] Esubs")]
+        public void should_parse_language_punjabi(string postTitle)
+        {
+            var result = LanguageParser.ParseLanguages(postTitle);
+            result.Should().Contain(Language.Punjabi);
+        }
+
         [TestCase("Movie.Title.en.sub")]
         [TestCase("Movie Title.eng.sub")]
         [TestCase("Movie.Title.eng.forced.sub")]
