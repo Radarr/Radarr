@@ -4,6 +4,9 @@
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Radarr.Mono.Test" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="Openur.Mono.Unix" Version="7.1.0.256" />
     <PackageReference Include="System.IO.FileSystem.AccessControl" Version="5.0.0" />
   </ItemGroup>
