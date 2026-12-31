@@ -149,7 +149,11 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
             var analysis = FFProbe.FromJson($$"""
                 {
                     "streams": [
-                        { "index": 0, "codec_name": "hevc", "codec_type": "video" },
+                        {
+                            "index": 0,
+                            "codec_name": "hevc",
+                            "codec_type": "video"
+                        },
                         {
                             "index": 1,
                             "codec_name": "hevc",
