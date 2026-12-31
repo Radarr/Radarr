@@ -36,6 +36,20 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
             ExceptionVerification.IgnoreWarns();
         }
 
+        [TestCase("Halloween (2018)", "Halloween", 2018)]
+        [TestCase("The Lion King (2019)", "The Lion King", 2019)]
+        public void successful_search_prefers_title_and_year_match(string title, string expectedTitle, int expectedYear)
+        {
+            var result = Subject.SearchForNewMovie(title);
+
+            result.Should().NotBeEmpty();
+
+            result[0].Title.Should().Be(expectedTitle);
+            result[0].Year.Should().Be(expectedYear);
+
+            ExceptionVerification.IgnoreWarns();
+        }
+
         [TestCase("tmdbid:")]
         [TestCase("tmdbid: 99999999999999999999")]
         [TestCase("tmdbid: 0")]
