@@ -143,13 +143,14 @@ function MovieSearchInput() {
   const suggestionGroups = useMemo(() => {
     const result: Section[] = [];
 
-    if (suggestions.length || isLoading.current) {
-      result.push({
-        title: translate('ExistingMovies'),
-        loading: isLoading.current,
-        suggestions,
-      });
-    }
+    // Always keep this section so "Add New Movie" stays at index 1.
+    // react-autosuggest does not render a section without suggestions, but it
+    // may still look up an index it stored before the suggestions changed.
+    result.push({
+      title: translate('ExistingMovies'),
+      loading: isLoading.current,
+      suggestions,
+    });
 
     result.push({
       title: translate('AddNewMovie'),
