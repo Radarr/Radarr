@@ -1,0 +1,53 @@
+{
+  "movies": [
+    {
+      "id": 1,
+      "rank": 1,
+      "adult": 0,
+      "title": "The Matrix",
+      "imdb_id": "tt0133093",
+      "tvdb_id": null,
+      "ids": {
+        "imdb": "tt0133093",
+        "tmdb": 603,
+        "tvdb": null
+      },
+      "language": "en",
+      "mediatype": "movie",
+      "release_year": 1999
+    },
+    {
+      "id": 2,
+      "rank": 2,
+      "adult": 0,
+      "title": "Movie Without TMDb",
+      "imdb_id": "tt1234567",
+      "tvdb_id": null,
+      "ids": {
+        "imdb": "tt1234567",
+        "tmdb": null,
+        "tvdb": null
+      },
+      "language": "en",
+      "mediatype": "movie",
+      "release_year": 2024
+    },
+    {
+      "id": 3,
+      "rank": 3,
+      "adult": 0,
+      "title": "Movie Without IDs",
+      "imdb_id": null,
+      "tvdb_id": null,
+      "ids": {
+        "imdb": null,
+        "tmdb": null,
+        "tvdb": null
+      },
+      "language": "en",
+      "mediatype": "movie",
+      "release_year": 2025
+    }
+  ],
+  "shows": []
+}
