@@ -1,3 +1,6 @@
+using System;
+using System.Text.Json.Serialization;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Datastore;
 
 namespace NzbDrone.Core.MediaFiles.MediaInfo;
@@ -12,4 +15,7 @@ public class MediaInfoAudioStreamModel : IEmbeddedDocument
     public int Channels { get; set; }
     public string ChannelPositions { get; set; }
     public string Title { get; set; }
+
+    [JsonIgnore]
+    public bool IsCommentary => Title.IsNotNullOrWhiteSpace() && Title.Contains("commentary", StringComparison.OrdinalIgnoreCase);
 }

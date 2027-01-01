@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using NLog;
@@ -31,7 +30,7 @@ namespace NzbDrone.Core.MediaFiles.MovieImport.Aggregation.Aggregators.Augmenter
             var audioLanguages = localMovie.MediaInfo.AudioStreams?
                 .Where(s =>
                 {
-                    if (s.Title.IsNotNullOrWhiteSpace() && s.Title.Contains("commentary", StringComparison.OrdinalIgnoreCase))
+                    if (s.IsCommentary)
                     {
                         _logger.Trace("Ignoring audio language {Language} with commentary: '{Title}'", s.Language, s.Title);
                         return false;
