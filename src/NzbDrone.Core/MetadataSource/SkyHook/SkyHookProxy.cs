@@ -615,7 +615,10 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             {
                 Title = arg.Title,
                 SourceType = SourceType.Tmdb,
-                CleanTitle = arg.Title.CleanMovieTitle()
+                CleanTitle = arg.Title.CleanMovieTitle(),
+                Language = arg.Language == null
+                    ? Language.English
+                    : IsoLanguages.Find(arg.Language.ToLower())?.Language ?? Language.English
             };
 
             return newAlternativeTitle;

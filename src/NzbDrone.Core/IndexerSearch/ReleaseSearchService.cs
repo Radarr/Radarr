@@ -23,6 +23,8 @@ namespace NzbDrone.Core.IndexerSearch
 
     public class ReleaseSearchService : ISearchForReleases
     {
+        private const int MaxAlternativeTitles = 5;
+
         private readonly IIndexerFactory _indexerFactory;
         private readonly IMakeDownloadDecision _makeDownloadDecision;
         private readonly IMovieService _movieService;
@@ -88,6 +90,22 @@ namespace NzbDrone.Core.IndexerSearch
             foreach (var translation in translations.Where(a => wantedLanguages.Contains(a.Language)))
             {
                 queryTranslations.Add(translation.Title);
+            }
+
+            // Movies with a non-ASCII original title (e.g. anime) are often indexed
+            // under their Latin-script alternative title (romaji/transliteration).
+            // Add Latin-script alternative titles in the original language to the search query.
+            var originalTitle = movie.MovieMetadata.Value.OriginalTitle;
+            if (originalTitle.IsNotNullOrWhiteSpace() && originalTitle.Any(c => c > 127))
+            {
+                var existingTitles = queryTranslations.ToHashSet(StringComparer.InvariantCultureIgnoreCase);
+                queryTranslations.AddRange(movie.MovieMetadata.Value.AlternativeTitles
+                    .Where(t => t.Language == movie.MovieMetadata.Value.OriginalLanguage &&
+                                t.CleanTitle.IsNotNullOrWhiteSpace() && t.CleanTitle.All(c => c <= 127) &&
+                                !existingTitles.Contains(t.Title))
+                    .Select(t => t.Title)
+                    .Distinct(StringComparer.InvariantCultureIgnoreCase)
+                    .Take(MaxAlternativeTitles));
             }
 
             spec.SceneTitles = queryTranslations.Where(t => t.IsNotNullOrWhiteSpace()).Distinct(StringComparer.InvariantCultureIgnoreCase).ToList();
