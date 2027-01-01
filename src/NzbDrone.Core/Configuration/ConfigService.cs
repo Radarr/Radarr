@@ -351,6 +351,13 @@ namespace NzbDrone.Core.Configuration
             set { SetValue("MovieRuntimeFormat", value); }
         }
 
+        public bool ShowRatings
+        {
+            get { return GetValueBoolean("ShowRatings", true); }
+
+            set { SetValue("ShowRatings", value); }
+        }
+
         public string ShortDateFormat
         {
             get { return GetValue("ShortDateFormat", "MMM D YYYY"); }

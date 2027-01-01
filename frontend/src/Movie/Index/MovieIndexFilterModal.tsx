@@ -3,7 +3,9 @@ import { useDispatch, useSelector } from 'react-redux';
 import { createSelector } from 'reselect';
 import AppState from 'App/State/AppState';
 import FilterModal from 'Components/Filter/FilterModal';
+import useShowRatings from 'Helpers/Hooks/useShowRatings';
 import { setMovieFilter } from 'Store/Actions/movieIndexActions';
+import { getHiddenRatingKeys } from 'Utilities/Movie/ratings';
 
 function createMovieSelector() {
   return createSelector(
@@ -32,6 +34,7 @@ export default function MovieIndexFilterModal(
 ) {
   const sectionItems = useSelector(createMovieSelector());
   const filterBuilderProps = useSelector(createFilterBuilderPropsSelector());
+  const showRatings = useShowRatings();
   const customFilterType = 'movieIndex';
 
   const dispatch = useDispatch();
@@ -49,6 +52,7 @@ export default function MovieIndexFilterModal(
       {...props}
       sectionItems={sectionItems}
       filterBuilderProps={filterBuilderProps}
+      hiddenFilterKeys={getHiddenRatingKeys(showRatings)}
       customFilterType={customFilterType}
       dispatchSetFilter={dispatchSetFilter}
     />

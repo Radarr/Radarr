@@ -4,6 +4,7 @@ import React from 'react';
 import RottenTomatoRating from 'Components/RottenTomatoRating';
 import { icons } from 'Helpers/Props';
 import dimensions from 'Styles/Variables/dimensions';
+import { isHiddenRatingKey } from 'Utilities/Movie/ratings';
 import translate from 'Utilities/String/translate';
 import DiscoverMovieOverviewInfoRow from './DiscoverMovieOverviewInfoRow';
 import styles from './DiscoverMovieOverviewInfo.css';
@@ -54,6 +55,10 @@ function isVisible(row, props) {
     showProp,
     valueProp
   } = row;
+
+  if (isHiddenRatingKey(name, props.showRatings)) {
+    return false;
+  }
 
   return _.has(props, valueProp) && _.get(props, valueProp) !== null && (props[showProp] || props.sortKey === name);
 }
@@ -169,6 +174,7 @@ DiscoverMovieOverviewInfo.propTypes = {
   showImdbRating: PropTypes.bool.isRequired,
   showRottenTomatoesRating: PropTypes.bool.isRequired,
   showCertification: PropTypes.bool.isRequired,
+  showRatings: PropTypes.bool.isRequired,
   studio: PropTypes.string,
   year: PropTypes.number,
   certification: PropTypes.string,

@@ -132,6 +132,7 @@ class FilterBuilderModalContent extends Component {
     const {
       sectionItems,
       filterBuilderProps,
+      hiddenFilterKeys,
       isSaving,
       saveError,
       onCancelPress,
@@ -178,6 +179,7 @@ class FilterBuilderModalContent extends Component {
                     index={index}
                     sectionItems={sectionItems}
                     filterBuilderProps={filterBuilderProps}
+                    hiddenFilterKeys={hiddenFilterKeys}
                     filterKey={filter.key}
                     filterValue={filter.value}
                     filterType={filter.type}
@@ -217,6 +219,7 @@ FilterBuilderModalContent.propTypes = {
   sectionItems: PropTypes.arrayOf(PropTypes.object).isRequired,
   filters: PropTypes.arrayOf(PropTypes.object).isRequired,
   filterBuilderProps: PropTypes.arrayOf(PropTypes.object).isRequired,
+  hiddenFilterKeys: PropTypes.arrayOf(PropTypes.string),
   customFilters: PropTypes.arrayOf(PropTypes.object).isRequired,
   isSaving: PropTypes.bool.isRequired,
   saveError: PropTypes.object,
@@ -225,6 +228,10 @@ FilterBuilderModalContent.propTypes = {
   dispatchSetFilter: PropTypes.func.isRequired,
   onCancelPress: PropTypes.func.isRequired,
   onModalClose: PropTypes.func.isRequired
+};
+
+FilterBuilderModalContent.defaultProps = {
+  hiddenFilterKeys: []
 };
 
 export default FilterBuilderModalContent;

@@ -1,6 +1,7 @@
 export default interface UiSettings {
   theme: 'auto' | 'dark' | 'light';
   showRelativeDates: boolean;
+  showRatings: boolean;
   shortDateFormat: string;
   longDateFormat: string;
   timeFormat: string;

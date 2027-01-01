@@ -150,6 +150,17 @@ class UISettings extends Component {
                       {...settings.movieRuntimeFormat}
                     />
                   </FormGroup>
+
+                  <FormGroup>
+                    <FormLabel>{translate('ShowRatings')}</FormLabel>
+                    <FormInputGroup
+                      type={inputTypes.CHECK}
+                      name="showRatings"
+                      helpText={translate('ShowRatingsHelpText')}
+                      onChange={onInputChange}
+                      {...settings.showRatings}
+                    />
+                  </FormGroup>
                 </FieldSet>
 
                 <FieldSet

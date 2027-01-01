@@ -221,12 +221,16 @@ class FilterBuilderRow extends Component {
       filterValue,
       filterCount,
       filterBuilderProps,
+      hiddenFilterKeys,
       sectionItems
     } = this.props;
 
     const selectedFilterBuilderProp = this.selectedFilterBuilderProp;
 
-    const keyOptions = filterBuilderProps.map((availablePropFilter) => {
+    // Keep a hidden key in the row that already uses it, so a saved filter still shows its real key
+    const keyOptions = filterBuilderProps.filter(({ name }) => {
+      return name === filterKey || !hiddenFilterKeys.includes(name);
+    }).map((availablePropFilter) => {
       const { name, label } = availablePropFilter;
 
       return {
@@ -300,6 +304,7 @@ FilterBuilderRow.propTypes = {
   filterType: PropTypes.string,
   filterCount: PropTypes.number.isRequired,
   filterBuilderProps: PropTypes.arrayOf(PropTypes.object).isRequired,
+  hiddenFilterKeys: PropTypes.arrayOf(PropTypes.string).isRequired,
   sectionItems: PropTypes.arrayOf(PropTypes.object).isRequired,
   onFilterChange: PropTypes.func.isRequired,
   onAddPress: PropTypes.func.isRequired,
