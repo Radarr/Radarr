@@ -10,6 +10,7 @@ namespace NzbDrone.Core.CustomFormats
         public ParsedMovieInfo MovieInfo { get; set; }
         public Movie Movie { get; set; }
         public long Size { get; set; }
+        public string Indexer { get; set; }
         public IndexerFlags IndexerFlags { get; set; }
         public List<Language> Languages { get; set; }
         public string Filename { get; set; }
