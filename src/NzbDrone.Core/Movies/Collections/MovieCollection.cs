@@ -10,6 +10,7 @@ namespace NzbDrone.Core.Movies.Collections
         {
             Images = new List<MediaCover.MediaCover>();
             Tags = new HashSet<int>();
+            Translations = new List<CollectionTranslation>();
         }
 
         public string Title { get; set; }
@@ -27,6 +28,7 @@ namespace NzbDrone.Core.Movies.Collections
         public DateTime Added { get; set; }
         public List<MovieMetadata> Movies { get; set; }
         public HashSet<int> Tags { get; set; }
+        public List<CollectionTranslation> Translations { get; set; }
 
         public void ApplyChanges(MovieCollection otherCollection)
         {

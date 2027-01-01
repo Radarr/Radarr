@@ -74,6 +74,7 @@ namespace NzbDrone.Core.Movies
             collection.SortTitle = collectionInfo.SortTitle;
             collection.LastInfoSync = DateTime.UtcNow;
             collection.Images = collectionInfo.Images;
+            collection.Translations = collectionInfo.Translations;
 
             movies = collectionInfo.Movies;
             movies.ForEach(x => x.CollectionTmdbId = collection.TmdbId);

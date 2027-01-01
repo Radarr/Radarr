@@ -570,10 +570,38 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
                 CleanTitle = arg.Name.CleanMovieTitle(),
                 SortTitle = Parser.Parser.NormalizeTitle(arg.Name),
                 Images = arg.Images?.Select(MapImage).ToList() ?? new List<MediaCover.MediaCover>(),
-                Movies = arg.Parts?.Select(x => MapMovie(x)).ToList() ?? new List<MovieMetadata>()
+                Movies = arg.Parts?.Select(x => MapMovie(x)).ToList() ?? new List<MovieMetadata>(),
+                Translations = arg.Translations?
+                    .Select(MapCollectionTranslation)
+                    .Where(x => x != null)
+                    .ToList() ?? new List<CollectionTranslation>()
             };
 
             return collection;
+        }
+
+        private static CollectionTranslation MapCollectionTranslation(TranslationResource arg)
+        {
+            if (string.IsNullOrWhiteSpace(arg.Language) ||
+                string.IsNullOrWhiteSpace(arg.Title))
+            {
+                return null;
+            }
+
+            var language = IsoLanguages.Find(arg.Language)?.Language;
+
+            if (language == null)
+            {
+                return null;
+            }
+
+            return new CollectionTranslation
+            {
+                Title = arg.Title,
+                CleanTitle = arg.Title.CleanMovieTitle(),
+                Overview = arg.Overview,
+                Language = language
+            };
         }
 
         private static Credit MapCast(CastResource arg)
