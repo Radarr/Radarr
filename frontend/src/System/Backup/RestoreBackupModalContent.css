@@ -1,3 +1,7 @@
+.footer {
+  composes: modalFooter from '~Components/Modal/ModalFooter.css';
+}
+
 .additionalInfo {
   flex-grow: 1;
   color: #777;
@@ -18,7 +22,12 @@
 }
 
 @media only screen and (max-width: $breakpointSmall) {
-  composes: modalFooter from '~Components/Modal/ModalFooter.css';
+  .footer {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
 
-  flex-wrap: wrap;
+  .additionalInfo {
+    flex-basis: 100%;
+  }
 }
