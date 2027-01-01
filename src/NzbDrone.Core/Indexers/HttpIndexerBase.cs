@@ -57,7 +57,7 @@ namespace NzbDrone.Core.Indexers
                 return Task.FromResult<IList<ReleaseInfo>>(Array.Empty<ReleaseInfo>());
             }
 
-            return FetchReleases(g => g.GetSearchRequests(searchCriteria));
+            return FetchReleases(g => g.GetSearchRequests(searchCriteria), searchCriteria: searchCriteria);
         }
 
         protected IndexerPageableRequestChain GetRequestChain(SearchCriteriaBase searchCriteria = null)
@@ -92,7 +92,7 @@ namespace NzbDrone.Core.Indexers
             return new HttpRequest(link);
         }
 
-        protected virtual async Task<IList<ReleaseInfo>> FetchReleases(Func<IIndexerRequestGenerator, IndexerPageableRequestChain> pageableRequestChainSelector, bool isRecent = false)
+        protected virtual async Task<IList<ReleaseInfo>> FetchReleases(Func<IIndexerRequestGenerator, IndexerPageableRequestChain> pageableRequestChainSelector, bool isRecent = false, MovieSearchCriteria searchCriteria = null)
         {
             var releases = new List<ReleaseInfo>();
             var url = string.Empty;
@@ -119,6 +119,7 @@ namespace NzbDrone.Core.Indexers
                 for (var i = 0; i < pageableRequestChain.Tiers; i++)
                 {
                     var pageableRequests = pageableRequestChain.GetTier(i);
+                    var tierStart = releases.Count;
 
                     foreach (var pageableRequest in pageableRequests)
                     {
@@ -168,7 +169,11 @@ namespace NzbDrone.Core.Indexers
                         releases.AddRange(pagedReleases.Where(IsValidRelease));
                     }
 
-                    if (releases.Any())
+                    // Keep all results for the decision engine, but do not let an unrelated
+                    // release prevent a subsequent movie search tier from being queried.
+                    if (releases.Count > tierStart &&
+                        (searchCriteria == null || i == pageableRequestChain.Tiers - 1 ||
+                         releases.Skip(tierStart).Any(r => MatchesRequestedMovie(r, searchCriteria))))
                     {
                         break;
                     }
@@ -274,6 +279,24 @@ namespace NzbDrone.Core.Indexers
             }
 
             return CleanupReleases(releases);
+        }
+
+        private bool MatchesRequestedMovie(ReleaseInfo release, MovieSearchCriteria searchCriteria)
+        {
+            try
+            {
+                var parsed = Parser.Parser.ParseMovieTitle(release.Title);
+
+                return parsed != null &&
+                       parsed.PrimaryMovieTitle.IsNotNullOrWhiteSpace() &&
+                       _parsingService.Map(parsed, release.ImdbId.ToString(), release.TmdbId, searchCriteria)?.MovieRequested == true;
+            }
+            catch (Exception ex)
+            {
+                // Leave reporting of individual release processing errors to the decision engine.
+                _logger.Debug(ex, "Unable to evaluate movie identity for search tier");
+                return false;
+            }
         }
 
         protected virtual bool IsValidRelease(ReleaseInfo release)
