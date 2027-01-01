@@ -51,6 +51,27 @@ namespace NzbDrone.Core.Test.MovieTests
         }
 
         [Test]
+        public void should_apply_auto_tagging_when_adding_multiple_movies()
+        {
+            GivenValidMovie(1);
+            GivenValidPath();
+
+            var newMovies = new List<Movie>
+            {
+                new Movie
+                {
+                    TmdbId = 1,
+                    RootFolderPath = @"C:\Test\Movies"
+                }
+            };
+
+            Subject.AddMovies(newMovies);
+
+            Mocker.GetMock<IMovieService>()
+                  .Verify(s => s.UpdateTags(It.IsAny<Movie>()), Times.Once);
+        }
+
+        [Test]
         public void should_be_able_to_add_a_movie_without_passing_in_title()
         {
             var newMovie = new Movie

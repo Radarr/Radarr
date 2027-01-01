@@ -101,6 +101,7 @@ namespace NzbDrone.Core.Movies
 
             _movieMetadataService.UpsertMany(moviesToAdd.Select(x => x.MovieMetadata.Value).ToList());
             moviesToAdd.ForEach(x => x.MovieMetadataId = x.MovieMetadata.Value.Id);
+            moviesToAdd.ForEach(x => _movieService.UpdateTags(x));
 
             return _movieService.AddMovies(moviesToAdd);
         }
