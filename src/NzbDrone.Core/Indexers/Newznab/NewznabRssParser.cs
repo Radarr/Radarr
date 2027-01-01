@@ -228,7 +228,11 @@ namespace NzbDrone.Core.Indexers.Newznab
         {
             IndexerFlags flags = 0;
 
-            if (TryGetNewznabAttribute(item, "prematch") == "1" || TryGetNewznabAttribute(item, "haspretime") == "1")
+            var tags = TryGetMultipleNewznabAttributes(item, "tag");
+
+            if (TryGetNewznabAttribute(item, "prematch") == "1" ||
+                TryGetNewznabAttribute(item, "haspretime") == "1" ||
+                tags.Any(t => t.EqualsIgnoreCase("scene")))
             {
                 flags |= IndexerFlags.G_Scene;
             }
