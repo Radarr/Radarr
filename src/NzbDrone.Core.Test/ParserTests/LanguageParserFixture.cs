@@ -42,6 +42,10 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Movie Title - 2022.english.sub")]
         [TestCase("Movie Title - 2022.en.cc.sub")]
         [TestCase("Movie Title - 2022.en.sdh.sub")]
+        [TestCase("Movie Title - 2022.en.hi.sub")]
+        [TestCase("Movie Title - 2022.eng.hi.sub")]
+        [TestCase("Movie Title - 2022.en.forced.hi.sub")]
+        [TestCase("Movie Title - 2022.en.hi.forced.sub")]
         [TestCase("Movie Title - 2022.en.forced.sub")]
         [TestCase("Movie Title - 2022.en.sdh.forced.sub")]
         public void should_parse_subtitle_language_english(string fileName)
@@ -632,6 +636,8 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Name (2020) - [AAC 2.0].mytitle - 1.en.ass", new string[0], "mytitle", "English")]
         [TestCase("Name (2020) - [AAC 2.0].mytitle 1.en.ass", new string[0], "mytitle 1", "English")]
         [TestCase("Name (2020) - [AAC 2.0].mytitle.en.ass", new string[0], "mytitle", "English")]
+        [TestCase("Name (2020) - [AAC 2.0].mytitle.en.hi.ass", new[] { "hi" }, "mytitle", "English")]
+        [TestCase("Name (2020) - [AAC 2.0].mytitle.hi.ass", new string[0], "mytitle", "Hindi")]
         public void should_parse_title_and_tags(string postTitle, string[] expectedTags, string expectedTitle, string expectedLanguage)
         {
             var subtitleTitleInfo = LanguageParser.ParseSubtitleLanguageInformation(postTitle);
@@ -639,6 +645,16 @@ namespace NzbDrone.Core.Test.ParserTests
             subtitleTitleInfo.LanguageTags.Should().BeEquivalentTo(expectedTags);
             subtitleTitleInfo.Title.Should().BeEquivalentTo(expectedTitle);
             subtitleTitleInfo.Language.Should().BeEquivalentTo((Language)expectedLanguage);
+        }
+
+        [TestCase("Name (2020) - [AAC 2.0].hi.srt", new string[0])]
+        [TestCase("Name (2020) - [AAC 2.0].WEB.hi.srt", new string[0])]
+        [TestCase("Name (2020) - [AAC 2.0].hi.hi.srt", new[] { "hi" })]
+        [TestCase("Name (2020) - [AAC 2.0].hi.forced.srt", new[] { "forced" })]
+        public void should_parse_hi_as_hindi_when_not_following_a_language(string postTitle, string[] expectedTags)
+        {
+            LanguageParser.ParseSubtitleLanguage(postTitle).Should().Be(Language.Hindi);
+            LanguageParser.ParseLanguageTags(postTitle).Should().BeEquivalentTo(expectedTags);
         }
 
         [TestCase("Name (2020) - [AAC 2.0].default.forced.ass")]

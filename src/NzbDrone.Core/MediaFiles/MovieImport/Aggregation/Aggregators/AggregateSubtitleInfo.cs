@@ -49,7 +49,7 @@ namespace NzbDrone.Core.MediaFiles.MovieImport.Aggregation.Aggregators
                 subtitleTitleInfo = LanguageParser.ParseBasicSubtitle(path);
             }
 
-            var cleanedTags = subtitleTitleInfo.LanguageTags.Where(t => !movieFileTitle.Contains(t, StringComparison.OrdinalIgnoreCase)).ToList();
+            var cleanedTags = subtitleTitleInfo.LanguageTags.Where(t => !movieFileTitle.Split('.', ' ', '-', '_').Contains(t, StringComparer.OrdinalIgnoreCase)).ToList();
 
             if (cleanedTags.Count != subtitleTitleInfo.LanguageTags.Count)
             {

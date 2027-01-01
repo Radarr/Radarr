@@ -73,6 +73,7 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
         [Test]
         [TestCase("Movie Title - 2022.srt", "Movie Title - 2022.srt")]
         [TestCase("Movie.Title.2022.en.srt", "Movie Title - 2022.en.srt")]
+        [TestCase("Movie.Title.2022.en.hi.srt", "Movie Title - 2022.en.hi.srt")]
         [TestCase("Movie.Title.2022.english.srt", "Movie Title - 2022.en.srt")]
         [TestCase("Movie Title 2022_en_sdh_forced.srt", "Movie Title - 2022.en.sdh.forced.srt")]
         [TestCase("Movie_Title_2022 en.srt", "Movie Title - 2022.en.srt")]
