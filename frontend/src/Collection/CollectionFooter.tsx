@@ -9,6 +9,7 @@ import { inputTypes, kinds } from 'Helpers/Props';
 import { InputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
 import CollectionFooterLabel from './CollectionFooterLabel';
+import DeleteMovieCollectionModal from './Delete/DeleteMovieCollectionModal';
 import styles from './CollectionFooter.css';
 
 interface SavePayload {
@@ -24,6 +25,7 @@ interface CollectionFooterProps {
   selectedIds: number[];
   isAdding: boolean;
   isSaving: boolean;
+  isDeleting: boolean;
   saveError: Error;
   onUpdateSelectedPress(payload: object): void;
 }
@@ -75,6 +77,7 @@ const searchOnAddOptions: EnhancedSelectInputValue<string>[] = [
 function CollectionFooter({
   selectedIds,
   isSaving,
+  isDeleting,
   saveError,
   onUpdateSelectedPress,
 }: CollectionFooterProps) {
@@ -86,6 +89,7 @@ function CollectionFooter({
   const [minimumAvailability, setMinimumAvailability] = useState(NO_CHANGE);
   const [rootFolderPath, setRootFolderPath] = useState(NO_CHANGE);
   const [searchOnAdd, setSearchOnAdd] = useState(NO_CHANGE);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   const wasSaving = usePrevious(isSaving);
 
@@ -135,6 +139,14 @@ function CollectionFooter({
     searchOnAdd,
     onUpdateSelectedPress,
   ]);
+
+  const handleDeletePress = useCallback(() => {
+    setIsDeleteModalOpen(true);
+  }, []);
+
+  const handleDeleteModalClose = useCallback(() => {
+    setIsDeleteModalOpen(false);
+  }, []);
 
   const handleInputChange = useCallback(({ name, value }: InputChanged) => {
     switch (name) {
@@ -307,9 +319,27 @@ function CollectionFooter({
                 {translate('UpdateSelected')}
               </SpinnerButton>
             </div>
+
+            <div>
+              <SpinnerButton
+                className={styles.deleteSelectedButton}
+                kind={kinds.DANGER}
+                isSpinning={isDeleting}
+                isDisabled={!selectedCount || isDeleting}
+                onPress={handleDeletePress}
+              >
+                {translate('Delete')}
+              </SpinnerButton>
+            </div>
           </div>
         </div>
       </div>
+
+      <DeleteMovieCollectionModal
+        isOpen={isDeleteModalOpen}
+        collectionIds={selectedIds}
+        onModalClose={handleDeleteModalClose}
+      />
     </PageContentFooter>
   );
 }

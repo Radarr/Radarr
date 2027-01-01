@@ -228,6 +228,7 @@ class Collection extends Component {
       onScroll,
       isRefreshingCollections,
       isSaving,
+      isDeleting,
       isAdding,
       ...otherProps
     } = this.props;
@@ -362,6 +363,7 @@ class Collection extends Component {
             <CollectionFooter
               selectedIds={selectedMovieIds}
               isSaving={isSaving}
+              isDeleting={isDeleting}
               isAdding={isAdding}
               onUpdateSelectedPress={this.onUpdateSelectedPress}
             />
@@ -381,6 +383,7 @@ Collection.propTypes = {
   isFetching: PropTypes.bool.isRequired,
   isPopulated: PropTypes.bool.isRequired,
   isSaving: PropTypes.bool.isRequired,
+  isDeleting: PropTypes.bool.isRequired,
   isAdding: PropTypes.bool.isRequired,
   error: PropTypes.object,
   totalItems: PropTypes.number.isRequired,

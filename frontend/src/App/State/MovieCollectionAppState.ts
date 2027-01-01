@@ -1,4 +1,5 @@
 import AppSectionState, {
+  AppSectionDeleteState,
   AppSectionFilterState,
   AppSectionSaveState,
   Error,
@@ -8,6 +9,7 @@ import MovieCollection from 'typings/MovieCollection';
 interface MovieCollectionAppState
   extends AppSectionState<MovieCollection>,
     AppSectionFilterState<MovieCollection>,
+    AppSectionDeleteState,
     AppSectionSaveState {
   itemMap: Record<number, number>;
 

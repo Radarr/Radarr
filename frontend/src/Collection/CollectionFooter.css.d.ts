@@ -5,6 +5,7 @@ interface CssExports {
   'buttonContainer': string;
   'buttonContainerContent': string;
   'buttons': string;
+  'deleteSelectedButton': string;
   'excludeSelectedButton': string;
   'inputContainer': string;
   'selectedMovieLabel': string;
