@@ -17,12 +17,15 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
     public class RoksboxMetadata : MetadataBase<RoksboxMetadataSettings>
     {
         private readonly IMapCoversToLocal _mediaCoverService;
+        private readonly IReadMetadataXmlRoot _metadataXmlRootReader;
         private readonly Logger _logger;
 
         public RoksboxMetadata(IMapCoversToLocal mediaCoverService,
+                            IReadMetadataXmlRoot metadataXmlRootReader,
                             Logger logger)
         {
             _mediaCoverService = mediaCoverService;
+            _metadataXmlRootReader = metadataXmlRootReader;
             _logger = logger;
         }
 
@@ -74,6 +77,11 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
 
                 if (extension == ".xml")
                 {
+                    if (_metadataXmlRootReader.GetRootElementName(path) != "video")
+                    {
+                        return null;
+                    }
+
                     metadata.Type = MetadataType.MovieMetadata;
                     return metadata;
                 }
