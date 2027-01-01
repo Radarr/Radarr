@@ -501,6 +501,33 @@ namespace NzbDrone.Common.Test.DiskTests
         }
 
         [Test]
+        public void MoveFolder_should_fall_back_to_copy_if_rename_fails_on_same_mount()
+        {
+            WithRealDiskProvider();
+
+            var original = GetFilledTempFolder();
+            var source = new DirectoryInfo(GetTempFilePath());
+            var destination = new DirectoryInfo(GetTempFilePath());
+
+            Subject.TransferFolder(original.FullName, source.FullName, TransferMode.Copy);
+
+            // e.g. two Btrfs subvolumes reported under the same mount, rename() fails with EXDEV
+            var mount = new MockMount { Name = "shared", RootDirectory = Path.GetPathRoot(source.FullName) };
+
+            Mocker.GetMock<IDiskProvider>()
+                .Setup(v => v.GetMount(It.IsAny<string>()))
+                .Returns(mount);
+
+            Mocker.GetMock<IDiskProvider>()
+                .Setup(v => v.MoveFolder(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()))
+                .Throws(new IOException("Invalid cross-device link"));
+
+            Subject.TransferFolder(source.FullName, destination.FullName, TransferMode.Move);
+
+            VerifyMoveFolder(original.FullName, source.FullName, destination.FullName);
+        }
+
+        [Test]
         public void MoveFolder_should_overwrite_existing_folder()
         {
             WithRealDiskProvider();
