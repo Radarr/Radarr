@@ -125,7 +125,8 @@ namespace Radarr.Api.V3.Queue
 
             foreach (var pendingRelease in pendingToRemove.DistinctBy(p => p.Id))
             {
-                Remove(pendingRelease, blocklist);
+                // StopTracking publishes a queue update for the entire batch.
+                Remove(pendingRelease, blocklist, publishEvent: false);
             }
 
             foreach (var trackedDownload in trackedToRemove.DistinctBy(t => t.DownloadItem.DownloadId))
@@ -311,14 +312,14 @@ namespace Radarr.Api.V3.Queue
             }
         }
 
-        private void Remove(NzbDrone.Core.Queue.Queue pendingRelease, bool blocklist)
+        private void Remove(NzbDrone.Core.Queue.Queue pendingRelease, bool blocklist, bool publishEvent = true)
         {
             if (blocklist)
             {
                 _blocklistService.Block(pendingRelease.RemoteMovie, "Pending release manually blocklisted");
             }
 
-            _pendingReleaseService.RemovePendingQueueItems(pendingRelease.Id);
+            _pendingReleaseService.RemovePendingQueueItems(pendingRelease.Id, publishEvent);
         }
 
         private TrackedDownload Remove(TrackedDownload trackedDownload, bool removeFromClient, bool blocklist, bool skipRedownload, bool changeCategory)
