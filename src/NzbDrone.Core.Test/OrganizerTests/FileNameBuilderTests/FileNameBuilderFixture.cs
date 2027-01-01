@@ -457,6 +457,43 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
+        public void should_include_distinct_audio_codecs_in_stream_order()
+        {
+            _namingConfig.StandardMovieFormat = "{Movie.Title}.{MediaInfo.AudioCodecs}";
+
+            _movieFile.MediaInfo = new MediaInfoModel
+            {
+                AudioStreams =
+                [
+                    new MediaInfoAudioStreamModel { Format = "ac3", Language = "fre" },
+                    new MediaInfoAudioStreamModel { Format = "eac3", Profile = "Dolby Digital Plus + Dolby Atmos", Language = "eng" },
+                    new MediaInfoAudioStreamModel { Format = "ac3", Language = "eng" },
+                ],
+            };
+
+            Subject.BuildFileName(_movie, _movieFile)
+                   .Should().Be("South.Park.AC3+EAC3.Atmos");
+        }
+
+        [Test]
+        public void should_not_include_commentary_in_audio_codecs()
+        {
+            _namingConfig.StandardMovieFormat = "{Movie.Title}.{MediaInfo.AudioCodecs}";
+
+            _movieFile.MediaInfo = new MediaInfoModel
+            {
+                AudioStreams =
+                [
+                    new MediaInfoAudioStreamModel { Format = "ac3", Language = "eng" },
+                    new MediaInfoAudioStreamModel { Format = "flac", Language = "eng", Title = "Director's Commentary" },
+                ],
+            };
+
+            Subject.BuildFileName(_movie, _movieFile)
+                   .Should().Be("South.Park.AC3");
+        }
+
+        [Test]
         public void should_exclude_english_in_mediainfo_audio_language()
         {
             _namingConfig.StandardMovieFormat = "{Movie.Title}.{MEDIAINFO.FULL}";

@@ -400,6 +400,7 @@ namespace NzbDrone.Core.Organizer
 
             tokenHandlers["{MediaInfo Audio}"] = m => audioCodec;
             tokenHandlers["{MediaInfo AudioCodec}"] = m => audioCodec;
+            tokenHandlers["{MediaInfo AudioCodecs}"] = m => GetAudioCodecsToken(movieFile.MediaInfo.AudioStreams, sceneName);
             tokenHandlers["{MediaInfo AudioChannels}"] = m => audioChannelsFormatted;
             tokenHandlers["{MediaInfo AudioLanguages}"] = m => GetLanguagesToken(audioLanguages, m.CustomFormat, true, true);
             tokenHandlers["{MediaInfo AudioLanguagesAll}"] = m => GetLanguagesToken(audioLanguages, m.CustomFormat, false, true);
@@ -459,6 +460,17 @@ namespace NzbDrone.Core.Organizer
             }
 
             return string.Join(" ", filteredTokens);
+        }
+
+        private static string GetAudioCodecsToken(List<MediaInfoAudioStreamModel> audioStreams, string sceneName)
+        {
+            var audioCodecs = audioStreams?
+                .Where(s => !s.IsCommentary)
+                .Select(s => MediaInfoFormatter.FormatAudioCodec(s, sceneName))
+                .Where(c => c.IsNotNullOrWhiteSpace())
+                .Distinct() ?? [];
+
+            return string.Join("+", audioCodecs);
         }
 
         private string GetLanguagesToken(List<string> mediaInfoLanguages, string filter, bool skipEnglishOnly, bool quoted)
