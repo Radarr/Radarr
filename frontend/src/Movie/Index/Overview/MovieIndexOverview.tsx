@@ -153,6 +153,7 @@ function MovieIndexOverview(props: MovieIndexOverviewProps) {
 
             <Link className={styles.link} style={elementStyle} to={link}>
               <MoviePoster
+                title={title}
                 className={styles.poster}
                 style={elementStyle}
                 images={images}

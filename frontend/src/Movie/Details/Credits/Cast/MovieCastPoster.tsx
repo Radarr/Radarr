@@ -131,6 +131,7 @@ function MovieCastPoster(props: MovieCastPosterProps) {
 
         <div style={elementStyle}>
           <MovieHeadshot
+            title={personName}
             className={styles.poster}
             style={elementStyle}
             images={images}

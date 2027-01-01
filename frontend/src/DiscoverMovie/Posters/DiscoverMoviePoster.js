@@ -185,6 +185,7 @@ class DiscoverMoviePoster extends Component {
             {...linkProps}
           >
             <MoviePoster
+              title={title}
               className={styles.poster}
               style={elementStyle}
               images={images}
@@ -197,7 +198,7 @@ class DiscoverMoviePoster extends Component {
 
             {
               hasPosterError &&
-                <div className={styles.overlayTitle}>
+                <div className={styles.overlayTitle} aria-hidden="true">
                   {title}
                 </div>
             }
