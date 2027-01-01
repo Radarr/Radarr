@@ -1,16 +1,20 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using FizzWare.NBuilder;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.AutoTagging;
 using NzbDrone.Core.Exceptions;
+using NzbDrone.Core.MediaCover;
+using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Movies;
 using NzbDrone.Core.Movies.Collections;
 using NzbDrone.Core.Movies.Commands;
 using NzbDrone.Core.Movies.Credits;
+using NzbDrone.Core.Movies.Events;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
@@ -68,6 +72,24 @@ namespace NzbDrone.Core.Test.MovieTests
             Mocker.GetMock<IProvideMovieInfo>()
                   .Setup(s => s.GetMovieInfo(_movie.TmdbId))
                   .Returns(new Tuple<MovieMetadata, List<Credit>>(movie, new List<Credit>()));
+        }
+
+        [TestCase("en.jpg")]
+        [TestCase(null)]
+        public void should_publish_previous_and_refreshed_images(string previousUrl)
+        {
+            _movie.Images = previousUrl == null ? null : [new(MediaCoverTypes.Poster, previousUrl)];
+            var updated = _movie.JsonClone();
+            updated.Images = [new(MediaCoverTypes.Poster, "fr.jpg")];
+            GivenNewMovieInfo(updated);
+
+            Subject.Execute(new RefreshMovieCommand([_movie.Id]));
+
+            Mocker.GetMock<IEventAggregator>().Verify(
+                a => a.PublishEvent(It.Is<MovieUpdatedEvent>(e =>
+                    e.PreviousImages.Select(i => i.RemoteUrl).SingleOrDefault() == previousUrl &&
+                    e.Movie.MovieMetadata.Value.Images.Single().RemoteUrl == "fr.jpg")),
+                Times.Once());
         }
 
         [Test]

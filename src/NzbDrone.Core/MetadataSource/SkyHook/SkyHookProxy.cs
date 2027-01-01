@@ -239,8 +239,6 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
 
             movie.AlternativeTitles.AddRange(resource.AlternativeTitles.Select(MapAlternativeTitle));
 
-            movie.Translations.AddRange(resource.Translations.Select(MapTranslation));
-
             movie.OriginalLanguage = IsoLanguages.Find(resource.OriginalLanguage.ToLower())?.Language ?? Language.English;
 
             movie.Website = resource.Homepage;
@@ -274,7 +272,29 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             movie.TmdbId = resource.TmdbId;
             movie.Genres = resource.Genres ?? new List<string>();
             movie.Keywords = resource.Keywords ?? new List<string>();
-            movie.Images = resource.Images.Select(MapImage).ToList();
+
+            movie.Images = resource.Images?.Select(MapImage).ToList() ?? [];
+            var infoLanguage = _configService.MovieInfoLanguage;
+            var posterLanguage = infoLanguage == Language.Original.Id ? movie.OriginalLanguage.Id : infoLanguage;
+            ImageResource poster = null;
+
+            foreach (var translation in resource.Translations ?? [])
+            {
+                var mapped = MapTranslation(translation);
+                movie.Translations.Add(mapped);
+
+                if (mapped.Language?.Id == posterLanguage)
+                {
+                    poster ??= translation.Images?.FirstOrDefault(i =>
+                        string.Equals(i.CoverType, "poster", StringComparison.OrdinalIgnoreCase) && i.Url.IsNotNullOrWhiteSpace());
+                }
+            }
+
+            if (poster != null)
+            {
+                movie.Images.RemoveAll(i => i.CoverType == MediaCoverTypes.Poster);
+                movie.Images.Insert(0, MapImage(poster));
+            }
 
             movie.Recommendations = resource.Recommendations?.Select(r => r.TmdbId).ToList() ?? new List<int>();
 

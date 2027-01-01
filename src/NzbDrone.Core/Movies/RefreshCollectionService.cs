@@ -45,7 +45,7 @@ namespace NzbDrone.Core.Movies
             _logger = logger;
         }
 
-        private MovieCollection RefreshCollectionInfo(int collectionId)
+        private MovieCollection RefreshCollectionInfo(int collectionId, HashSet<int> libraryIds)
         {
             // Get the movie before updating, that way any changes made to the movie after the refresh started,
             // but before this movie was refreshed won't be lost.
@@ -54,7 +54,6 @@ namespace NzbDrone.Core.Movies
             _logger.ProgressInfo("Updating info for {0}", collection.Title);
 
             MovieCollection collectionInfo;
-            List<MovieMetadata> movies;
 
             try
             {
@@ -75,27 +74,24 @@ namespace NzbDrone.Core.Movies
             collection.LastInfoSync = DateTime.UtcNow;
             collection.Images = collectionInfo.Images;
 
-            movies = collectionInfo.Movies;
-            movies.ForEach(x => x.CollectionTmdbId = collection.TmdbId);
+            var remaining = _movieMetadataService.GetMoviesByCollectionTmdbId(collection.TmdbId)
+                .ToDictionary(m => m.TmdbId);
 
-            var existingMetaForCollection = _movieMetadataService.GetMoviesByCollectionTmdbId(collection.TmdbId);
-
-            var updateList = new List<MovieMetadata>();
-
-            foreach (var remoteMovie in movies)
+            foreach (var movie in collectionInfo.Movies)
             {
-                var existing = existingMetaForCollection.FirstOrDefault(e => e.TmdbId == remoteMovie.TmdbId);
+                movie.CollectionTmdbId = collection.TmdbId;
+                remaining.Remove(movie.TmdbId, out var existing);
 
-                if (existingMetaForCollection.Any(x => x.TmdbId == remoteMovie.TmdbId))
+                // Collection entries can omit translated artwork. RefreshMovieService owns library covers.
+                if (libraryIds.Contains(movie.TmdbId))
                 {
-                    existingMetaForCollection.Remove(existing);
+                    existing ??= _movieMetadataService.FindByTmdbId(movie.TmdbId);
+                    movie.Images = existing?.Images ?? movie.Images;
                 }
-
-                updateList.Add(remoteMovie);
             }
 
-            _movieMetadataService.UpsertMany(updateList);
-            _movieMetadataService.DeleteMany(existingMetaForCollection);
+            _movieMetadataService.UpsertMany(collectionInfo.Movies);
+            _movieMetadataService.DeleteMany(remaining.Values.ToList());
 
             _logger.Debug("Finished collection refresh for {0}", collection.Title);
 
@@ -158,11 +154,13 @@ namespace NzbDrone.Core.Movies
 
         public void Execute(RefreshCollectionsCommand message)
         {
+            var libraryIds = _movieService.AllMovieTmdbIds().ToHashSet();
+
             if (message.CollectionIds.Any())
             {
                 foreach (var collectionId in message.CollectionIds)
                 {
-                    var newCollection = RefreshCollectionInfo(collectionId);
+                    var newCollection = RefreshCollectionInfo(collectionId, libraryIds);
                     SyncCollectionMovies(newCollection);
                 }
             }
@@ -178,7 +176,7 @@ namespace NzbDrone.Core.Movies
 
                         if (ShouldRefresh(collection) || message.Trigger == CommandTrigger.Manual)
                         {
-                            newCollection = RefreshCollectionInfo(collection.Id);
+                            newCollection = RefreshCollectionInfo(collection.Id, libraryIds);
                         }
 
                         SyncCollectionMovies(newCollection);

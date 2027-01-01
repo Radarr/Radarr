@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Threading;
 using NLog;
@@ -135,12 +136,12 @@ namespace NzbDrone.Core.MediaCover
             return Path.Combine(_coverRootFolder, movieId.ToString());
         }
 
-        private bool EnsureCovers(Movie movie)
+        private bool EnsureCovers(Movie movie, IReadOnlyCollection<MediaCover> previousImages)
         {
-            var updated = false;
-            var toResize = new List<Tuple<MediaCover, bool>>();
+            var covers = movie.MovieMetadata.Value.Images;
+            var downloaded = new HashSet<MediaCoverTypes>();
 
-            foreach (var cover in movie.MovieMetadata.Value.Images)
+            foreach (var cover in covers)
             {
                 if (cover.CoverType == MediaCoverTypes.Unknown)
                 {
@@ -148,16 +149,17 @@ namespace NzbDrone.Core.MediaCover
                 }
 
                 var fileName = GetCoverPath(movie.Id, cover.CoverType);
-                var alreadyExists = false;
 
                 try
                 {
-                    alreadyExists = _coverExistsSpecification.AlreadyExists(cover.RemoteUrl, fileName);
+                    // A different image can have the same Content-Length as the one on disk.
+                    var sameSource = previousImages == null ||
+                                     previousImages.Any(i => i.CoverType == cover.CoverType && i.RemoteUrl == cover.RemoteUrl);
 
-                    if (!alreadyExists)
+                    if (!sameSource || !_coverExistsSpecification.AlreadyExists(cover.RemoteUrl, fileName))
                     {
                         DownloadCover(movie, cover);
-                        updated = true;
+                        downloaded.Add(cover.CoverType);
                     }
 
                     if (IsRecentlyAdded(movie.Added))
@@ -177,17 +179,15 @@ namespace NzbDrone.Core.MediaCover
                 {
                     _logger.Error(e, "Couldn't download media cover for {0}", movie);
                 }
-
-                toResize.Add(Tuple.Create(cover, alreadyExists));
             }
 
             try
             {
                 Semaphore.Wait();
 
-                foreach (var tuple in toResize)
+                foreach (var cover in covers)
                 {
-                    EnsureResizedCovers(movie, tuple.Item1, !tuple.Item2);
+                    EnsureResizedCovers(movie, cover, downloaded.Contains(cover.CoverType));
                 }
             }
             finally
@@ -195,7 +195,7 @@ namespace NzbDrone.Core.MediaCover
                 Semaphore.Release();
             }
 
-            return updated;
+            return downloaded.Count > 0;
         }
 
         private void DownloadCover(Movie movie, MediaCover cover)
@@ -262,7 +262,7 @@ namespace NzbDrone.Core.MediaCover
 
         public void HandleAsync(MovieUpdatedEvent message)
         {
-            var updated = EnsureCovers(message.Movie);
+            var updated = EnsureCovers(message.Movie, message.PreviousImages);
 
             _eventAggregator.PublishEvent(new MediaCoversUpdatedEvent(message.Movie, updated));
         }

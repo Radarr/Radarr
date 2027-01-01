@@ -103,6 +103,8 @@ namespace NzbDrone.Core.Movies
                 movieMetadata.TmdbId = movieInfo.TmdbId;
             }
 
+            var previousImages = movieMetadata.Images ?? [];
+
             movieMetadata.Title = movieInfo.Title;
             movieMetadata.ImdbId = movieInfo.ImdbId;
             movieMetadata.Overview = movieInfo.Overview;
@@ -169,7 +171,7 @@ namespace NzbDrone.Core.Movies
             movie.MovieMetadata = movieMetadata;
 
             _logger.Debug("Finished movie metadata refresh for {0}", movieMetadata.Title);
-            _eventAggregator.PublishEvent(new MovieUpdatedEvent(movie));
+            _eventAggregator.PublishEvent(new MovieUpdatedEvent(movie, previousImages));
 
             return movie;
         }
