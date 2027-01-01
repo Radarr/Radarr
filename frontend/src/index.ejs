@@ -81,6 +81,29 @@
         }
       }
     </style>
+    <!--
+      Declares the color scheme before the application renders: browsers and dark mode
+      extensions look at it early. ApplyTheme keeps it in step with the selected theme.
+    -->
+    <script>
+      (function () {
+        var scheme = null;
+        try {
+          scheme = window.localStorage.getItem('colorSchemeTheme');
+        } catch (e) {}
+        if (scheme !== 'dark' && scheme !== 'light') {
+          scheme = window.matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light';
+        }
+        // added with its value already set, there is no undeclared state to observe
+        var meta = document.createElement('meta');
+        meta.name = 'color-scheme';
+        meta.content = scheme;
+        document.head.appendChild(meta);
+        document.documentElement.style.colorScheme = scheme;
+      })();
+    </script>
   </head>
 
   <body>
