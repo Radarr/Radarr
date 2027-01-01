@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using NLog;
 using NzbDrone.Common.EnsureThat;
@@ -7,7 +9,6 @@ using NzbDrone.Common.Http;
 using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Common.TPL;
 using NzbDrone.Core.Download.Clients;
-using NzbDrone.Core.Download.Pending;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Messaging.Events;
@@ -52,15 +53,73 @@ namespace NzbDrone.Core.Download
 
         public async Task DownloadReport(RemoteMovie remoteMovie, int? downloadClientId)
         {
-            var filterBlockedClients = remoteMovie.Release.PendingReleaseReason == PendingReleaseReason.DownloadClientUnavailable;
+            var filterBlockedClients = remoteMovie.ReleaseSource != ReleaseSourceType.InteractiveSearch;
 
             var tags = remoteMovie.Movie?.Tags;
 
-            var downloadClient = downloadClientId.HasValue
-                ? _downloadClientProvider.Get(downloadClientId.Value)
-                : _downloadClientProvider.GetDownloadClient(remoteMovie.Release.DownloadProtocol, remoteMovie.Release.IndexerId, filterBlockedClients, tags);
+            if (downloadClientId.HasValue)
+            {
+                var specificClient = _downloadClientProvider.Get(downloadClientId.Value);
+                await DownloadReport(remoteMovie, specificClient);
 
-            await DownloadReport(remoteMovie, downloadClient);
+                return;
+            }
+
+            var availableClients = _downloadClientProvider.GetDownloadClients(
+                remoteMovie.Release.DownloadProtocol,
+                remoteMovie.Release.IndexerId,
+                filterBlockedClients,
+                tags).ToList();
+
+            if (!availableClients.Any())
+            {
+                throw new DownloadClientUnavailableException($"No {remoteMovie.Release.DownloadProtocol} download client available");
+            }
+
+            var triedClients = new HashSet<int>();
+
+            foreach (var downloadClient in availableClients)
+            {
+                if (triedClients.Contains(downloadClient.Definition.Id))
+                {
+                    continue;
+                }
+
+                try
+                {
+                    _logger.Debug("Attempting download with client: {0}", downloadClient.Definition.Name);
+                    await DownloadReport(remoteMovie, downloadClient);
+
+                    _downloadClientProvider.ReportSuccessfulDownloadClient(
+                        remoteMovie.Release.DownloadProtocol,
+                        downloadClient.Definition.Id);
+
+                    return;
+                }
+                catch (DownloadClientException ex)
+                {
+                    _logger.Trace(ex, "Unable to add report to download client: {0}", downloadClient.Definition.Name);
+                    triedClients.Add(downloadClient.Definition.Id);
+                }
+                catch (DownloadClientRejectedReleaseException ex)
+                {
+                    _logger.Trace(ex, "Release rejected by download client: {0}", downloadClient.Definition.Name);
+                    triedClients.Add(downloadClient.Definition.Id);
+                }
+                catch (Exception ex)
+                {
+                    // Rethrow specific exceptions that should not trigger a fallback
+                    if (ex is ReleaseDownloadException or InvalidNzbException)
+                    {
+                        throw;
+                    }
+
+                    _logger.Trace(ex, "Unable to add report to download client: {0}", downloadClient.Definition.Name);
+                    triedClients.Add(downloadClient.Definition.Id);
+                }
+            }
+
+            throw new DownloadClientUnavailableException("All '{0}' download clients failed", remoteMovie.Release.DownloadProtocol);
         }
 
         private async Task DownloadReport(RemoteMovie remoteMovie, IDownloadClient downloadClient)
@@ -108,9 +167,15 @@ namespace NzbDrone.Core.Download
                 _logger.Trace("Release {0} previously added to blocklist, not sending to download client again.", remoteMovie);
                 throw;
             }
+            catch (DownloadClientDuplicateReleaseException)
+            {
+                _logger.Trace("Release {0} rejected by download client as a duplicate.", remoteMovie);
+                throw;
+            }
             catch (DownloadClientRejectedReleaseException)
             {
-                _logger.Trace("Release {0} rejected by download client, possible duplicate.", remoteMovie);
+                _logger.Trace("Release {0} rejected by download client.", remoteMovie);
+                _downloadClientStatusService.RecordFailure(downloadClient.Definition.Id);
                 throw;
             }
             catch (ReleaseDownloadException ex)

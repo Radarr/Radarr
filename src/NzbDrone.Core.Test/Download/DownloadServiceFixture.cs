@@ -28,8 +28,8 @@ namespace NzbDrone.Core.Test.Download
             _downloadClients = new List<IDownloadClient>();
 
             Mocker.GetMock<IProvideDownloadClient>()
-                .Setup(v => v.GetDownloadClients(It.IsAny<bool>()))
-                .Returns(_downloadClients);
+                .Setup(v => v.GetDownloadClients(It.IsAny<DownloadProtocol>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<HashSet<int>>()))
+                .Returns<DownloadProtocol, int, bool, HashSet<int>>((v, i, f, t) => _downloadClients.Where(d => d.Protocol == v));
 
             Mocker.GetMock<IProvideDownloadClient>()
                 .Setup(v => v.GetDownloadClient(It.IsAny<DownloadProtocol>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<HashSet<int>>()))
@@ -99,7 +99,7 @@ namespace NzbDrone.Core.Test.Download
             mock.Setup(s => s.Download(It.IsAny<RemoteMovie>(), It.IsAny<IIndexer>()))
                 .Throws(new WebException());
 
-            Assert.ThrowsAsync<WebException>(async () => await Subject.DownloadReport(_parseResult, null));
+            Assert.ThrowsAsync<DownloadClientUnavailableException>(async () => await Subject.DownloadReport(_parseResult, null));
 
             VerifyEventNotPublished<MovieGrabbedEvent>();
         }
@@ -170,10 +170,106 @@ namespace NzbDrone.Core.Test.Download
             mock.Setup(s => s.Download(It.IsAny<RemoteMovie>(), It.IsAny<IIndexer>()))
                 .Throws(new DownloadClientException("Some Error"));
 
-            Assert.ThrowsAsync<DownloadClientException>(async () => await Subject.DownloadReport(_parseResult, null));
+            Assert.ThrowsAsync<DownloadClientUnavailableException>(async () => await Subject.DownloadReport(_parseResult, null));
 
             Mocker.GetMock<IIndexerStatusService>()
                 .Verify(v => v.RecordFailure(It.IsAny<int>(), It.IsAny<TimeSpan>(), It.IsAny<bool>()), Times.Never());
+        }
+
+        [Test]
+        public void Download_report_should_trigger_download_client_backoff_when_release_rejected()
+        {
+            var mock = WithUsenetClient();
+            mock.Setup(s => s.Download(It.IsAny<RemoteMovie>(), It.IsAny<IIndexer>()))
+                .Callback<RemoteMovie, IIndexer>((v, indexer) =>
+                {
+                    throw new DownloadClientRejectedReleaseException(v.Release, "Rejected");
+                });
+
+            Assert.ThrowsAsync<DownloadClientUnavailableException>(async () => await Subject.DownloadReport(_parseResult, null));
+
+            Mocker.GetMock<IDownloadClientStatusService>()
+                .Verify(v => v.RecordFailure(mock.Object.Definition.Id, It.IsAny<TimeSpan>()), Times.Once());
+
+            Mocker.GetMock<IIndexerStatusService>()
+                .Verify(v => v.RecordFailure(It.IsAny<int>(), It.IsAny<TimeSpan>(), It.IsAny<bool>()), Times.Never());
+        }
+
+        [TestCase(ReleaseSourceType.Rss, true)]
+        [TestCase(ReleaseSourceType.Search, true)]
+        [TestCase(ReleaseSourceType.UserInvokedSearch, true)]
+        [TestCase(ReleaseSourceType.ReleasePush, true)]
+        [TestCase(ReleaseSourceType.InteractiveSearch, false)]
+        public async Task Download_report_should_only_use_blocked_download_clients_for_interactive_search(ReleaseSourceType releaseSource, bool filterBlockedClients)
+        {
+            var mock = WithUsenetClient();
+            mock.Setup(s => s.Download(It.IsAny<RemoteMovie>(), It.IsAny<IIndexer>()));
+
+            _parseResult.ReleaseSource = releaseSource;
+
+            await Subject.DownloadReport(_parseResult, null);
+
+            Mocker.GetMock<IProvideDownloadClient>()
+                .Verify(v => v.GetDownloadClients(It.IsAny<DownloadProtocol>(), It.IsAny<int>(), filterBlockedClients, It.IsAny<HashSet<int>>()), Times.Once());
+        }
+
+        [Test]
+        public void Download_report_should_trigger_download_client_backoff_when_interactive_release_rejected()
+        {
+            var mock = WithUsenetClient();
+            mock.Setup(s => s.Download(It.IsAny<RemoteMovie>(), It.IsAny<IIndexer>()))
+                .Callback<RemoteMovie, IIndexer>((v, indexer) =>
+                {
+                    throw new DownloadClientRejectedReleaseException(v.Release, "Rejected");
+                });
+
+            _parseResult.ReleaseSource = ReleaseSourceType.InteractiveSearch;
+
+            Assert.ThrowsAsync<DownloadClientUnavailableException>(async () => await Subject.DownloadReport(_parseResult, null));
+
+            Mocker.GetMock<IDownloadClientStatusService>()
+                .Verify(v => v.RecordFailure(mock.Object.Definition.Id, It.IsAny<TimeSpan>()), Times.Once());
+        }
+
+        [Test]
+        public void Download_report_should_not_trigger_backoff_when_release_is_duplicate()
+        {
+            var mock = WithTorrentClient();
+            mock.Setup(s => s.Download(It.IsAny<RemoteMovie>(), It.IsAny<IIndexer>()))
+                .Callback<RemoteMovie, IIndexer>((v, indexer) =>
+                {
+                    throw new DownloadClientDuplicateReleaseException(v.Release, "Conflict", new Exception());
+                });
+
+            _parseResult.Release.DownloadProtocol = DownloadProtocol.Torrent;
+
+            Assert.ThrowsAsync<DownloadClientDuplicateReleaseException>(async () => await Subject.DownloadReport(_parseResult, null));
+
+            Mocker.GetMock<IDownloadClientStatusService>()
+                .Verify(v => v.RecordFailure(It.IsAny<int>(), It.IsAny<TimeSpan>()), Times.Never());
+
+            Mocker.GetMock<IIndexerStatusService>()
+                .Verify(v => v.RecordFailure(It.IsAny<int>(), It.IsAny<TimeSpan>(), It.IsAny<bool>()), Times.Never());
+        }
+
+        [Test]
+        public void Download_report_should_try_next_download_client_when_release_rejected()
+        {
+            var mock1 = WithUsenetClient();
+            mock1.Setup(s => s.Download(It.IsAny<RemoteMovie>(), It.IsAny<IIndexer>()))
+                .Callback<RemoteMovie, IIndexer>((v, indexer) =>
+                {
+                    throw new DownloadClientRejectedReleaseException(v.Release, "Rejected");
+                });
+
+            var mock2 = WithUsenetClient();
+            mock2.SetupGet(s => s.Definition).Returns(Builder<IndexerDefinition>.CreateNew().With(d => d.Id = 2).Build());
+            mock2.Setup(s => s.Download(It.IsAny<RemoteMovie>(), It.IsAny<IIndexer>()));
+
+            Assert.DoesNotThrowAsync(async () => await Subject.DownloadReport(_parseResult, null));
+
+            mock2.Verify(s => s.Download(It.IsAny<RemoteMovie>(), It.IsAny<IIndexer>()), Times.Once());
+            VerifyEventPublished<MovieGrabbedEvent>();
         }
 
         [Test]
@@ -190,6 +286,24 @@ namespace NzbDrone.Core.Test.Download
 
             Mocker.GetMock<IIndexerStatusService>()
                 .Verify(v => v.RecordFailure(It.IsAny<int>(), It.IsAny<TimeSpan>(), It.IsAny<bool>()), Times.Never());
+        }
+
+        [Test]
+        public void Download_report_should_not_report_download_client_unavailable_on_invalid_nzb()
+        {
+            var mock1 = WithUsenetClient();
+            mock1.Setup(s => s.Download(It.IsAny<RemoteMovie>(), It.IsAny<IIndexer>()))
+                .Throws(new InvalidNzbException("Invalid NZB"));
+
+            var mock2 = WithUsenetClient();
+            mock2.SetupGet(s => s.Definition).Returns(Builder<IndexerDefinition>.CreateNew().With(d => d.Id = 2).Build());
+
+            Assert.ThrowsAsync<InvalidNzbException>(async () => await Subject.DownloadReport(_parseResult, null));
+
+            mock2.Verify(s => s.Download(It.IsAny<RemoteMovie>(), It.IsAny<IIndexer>()), Times.Never());
+
+            Mocker.GetMock<IDownloadClientStatusService>()
+                .Verify(v => v.RecordFailure(It.IsAny<int>(), It.IsAny<TimeSpan>()), Times.Never());
         }
 
         [Test]
