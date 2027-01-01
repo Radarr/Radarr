@@ -7,6 +7,6 @@ public enum FailDownloads
     [FieldOption(Label = "Executables")]
     Executables = 0,
 
-    [FieldOption(Label = "Potentially Dangerous")]
+    [FieldOption(Label = "PotentiallyDangerous")]
     PotentiallyDangerous = 1
 }
