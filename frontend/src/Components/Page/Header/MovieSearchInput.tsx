@@ -143,13 +143,14 @@ function MovieSearchInput() {
   const suggestionGroups = useMemo(() => {
     const result: Section[] = [];
 
-    if (suggestions.length || isLoading.current) {
-      result.push({
-        title: translate('ExistingMovies'),
-        loading: isLoading.current,
-        suggestions,
-      });
-    }
+    // Always keep this section so "Add New Movie" stays at index 1:
+    // react-autosuggest may look up an index it stored before the suggestions
+    // changed. renderSectionTitle hides the title while the section is empty.
+    result.push({
+      title: translate('ExistingMovies'),
+      loading: isLoading.current,
+      suggestions,
+    });
 
     result.push({
       title: translate('AddNewMovie'),
@@ -217,6 +218,10 @@ function MovieSearchInput() {
   }, []);
 
   const renderSectionTitle = useCallback((section: Section) => {
+    if (!section.loading && !section.suggestions.length) {
+      return null;
+    }
+
     return (
       <div className={styles.sectionTitle}>
         {section.title}
