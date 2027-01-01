@@ -84,7 +84,7 @@
     
     <Deterministic Condition="$(AssemblyVersion.EndsWith('*'))">False</Deterministic>
 
-    <PathMap>$(MSBuildThisFileDirectory)=./</PathMap>
+    <PathMap Condition="'$(DisablePathMap)' != 'true'">$(MSBuildThisFileDirectory)=./</PathMap>
   </PropertyGroup>
 
   <!-- ImageSharp advisories only patched in 4.x -->
