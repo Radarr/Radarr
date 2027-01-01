@@ -155,7 +155,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             if (SupportsSearch && searchCriteria.Movie.Year > 0)
             {
                 chain.AddTier();
-                var queryTitles = TextSearchEngine == "raw" ? searchCriteria.SceneTitles : searchCriteria.CleanSceneTitles;
+                var queryTitles = TextSearchEngine == "raw" ? searchCriteria.AllSceneTitles : searchCriteria.CleanSceneTitles;
 
                 foreach (var queryTitle in queryTitles)
                 {

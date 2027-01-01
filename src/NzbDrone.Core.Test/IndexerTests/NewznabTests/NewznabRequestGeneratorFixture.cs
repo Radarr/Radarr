@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Web;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
@@ -224,6 +225,23 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             page.Url.Query.Should().Contain("q=Some%20Movie%20%26%20Title%3A%20Words");
             page.Url.Query.Should().NotContain(" & ");
             page.Url.Query.Should().Contain("%26");
+        }
+
+        [Test]
+        public void should_search_raw_and_clean_titles_when_raw_search_is_supported()
+        {
+            _capabilities.SupportedMovieSearchParameters = new[] { "q" };
+            _capabilities.TextSearchEngine = "raw";
+
+            _movieSearchCriteria.SceneTitles = new List<string> { "Star Wars", "الإرهابي" };
+
+            var results = Subject.GetSearchRequests(_movieSearchCriteria);
+
+            var queries = results.GetTier(0)
+                .Select(r => HttpUtility.ParseQueryString(r.First().Url.Query)["q"])
+                .ToList();
+
+            queries.Should().Equal("Star Wars 1977", "الإرهابي 1977", "الارهابي 1977");
         }
 
         [Test]
