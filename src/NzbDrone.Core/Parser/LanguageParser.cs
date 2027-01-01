@@ -62,6 +62,8 @@ namespace NzbDrone.Core.Parser
 
         private static readonly Regex SubtitleLanguageTitleRegex = new Regex(@".+?(\.((?<tags1>forced|foreign|default|cc|psdh|sdh)|(?<iso_code>[a-z]{2,3})))*[-_. ](?<title>[^.]*)(\.((?<tags2>forced|foreign|default|cc|psdh|sdh)|(?<iso_code>[a-z]{2,3})))*$", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
+        private static readonly Regex HearingImpairedTagRegex = new Regex(@"\.(?<iso_code>[a-z]{2,3})(?:\.(?:forced|foreign|default|cc|psdh|sdh))*(?<tag>\.hi)(?=(?:\.(?:forced|foreign|default|cc|psdh|sdh))*$)", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
         private static readonly Regex SubtitleTitleRegex = new Regex(@"^((?<title>.+) - )?(?<copy>(?<!\d+)\d{1,3}(?!\d+))$", RegexOptions.Compiled);
 
         public static List<Language> ParseLanguages(string title)
@@ -494,11 +496,19 @@ namespace NzbDrone.Core.Parser
             try
             {
                 var simpleFilename = Path.GetFileNameWithoutExtension(fileName);
+                var isHearingImpaired = RemoveHearingImpairedTag(ref simpleFilename);
                 var match = SubtitleLanguageRegex.Match(simpleFilename);
                 var languageTags = match.Groups["tags"].Captures
                     .Where(tag => !tag.Value.Empty())
-                    .Select(tag => tag.Value.ToLowerInvariant());
-                return languageTags.ToList();
+                    .Select(tag => tag.Value.ToLowerInvariant())
+                    .ToList();
+
+                if (isHearingImpaired)
+                {
+                    languageTags.Add("hi");
+                }
+
+                return languageTags;
             }
             catch (Exception ex)
             {
@@ -515,6 +525,8 @@ namespace NzbDrone.Core.Parser
                 Logger.Debug("Parsing language from subtitle file: {0}", fileName);
 
                 var simpleFilename = Path.GetFileNameWithoutExtension(fileName);
+                RemoveHearingImpairedTag(ref simpleFilename);
+
                 var languageMatch = SubtitleLanguageRegex.Match(simpleFilename);
 
                 if (languageMatch.Success)
@@ -556,6 +568,7 @@ namespace NzbDrone.Core.Parser
         public static SubtitleTitleInfo ParseSubtitleLanguageInformation(string fileName)
         {
             var simpleFilename = Path.GetFileNameWithoutExtension(fileName);
+            var isHearingImpaired = RemoveHearingImpairedTag(ref simpleFilename);
             var matchTitle = SubtitleLanguageTitleRegex.Match(simpleFilename);
 
             if (!matchTitle.Groups["title"].Success || (matchTitle.Groups["iso_code"].Captures.Count is var languageCodeNumber && languageCodeNumber != 1))
@@ -574,13 +587,20 @@ namespace NzbDrone.Core.Parser
                 .Union(matchTitle.Groups["tags2"].Captures)
                 .Cast<Capture>()
                 .Where(tag => !tag.Value.Empty())
-                .Select(tag => tag.Value.ToLowerInvariant());
+                .Select(tag => tag.Value.ToLowerInvariant())
+                .ToList();
+
+            if (isHearingImpaired)
+            {
+                languageTags.Add("hi");
+            }
+
             var rawTitle = matchTitle.Groups["title"].Value;
 
             var subtitleTitleInfo = new SubtitleTitleInfo
             {
                 TitleFirst = matchTitle.Groups["tags1"].Captures.Empty(),
-                LanguageTags = languageTags.ToList(),
+                LanguageTags = languageTags,
                 RawTitle = rawTitle,
                 Language = language
             };
@@ -607,6 +627,21 @@ namespace NzbDrone.Core.Parser
                 subtitleTitleInfo.Title = subtitleTitleInfo.RawTitle;
                 subtitleTitleInfo.Copy = 0;
             }
+        }
+
+        // "hi" is also the code for Hindi, it's only a tag when it follows a language: ".en.hi" is English, ".hi" is Hindi
+        private static bool RemoveHearingImpairedTag(ref string simpleFilename)
+        {
+            var match = HearingImpairedTagRegex.Match(simpleFilename);
+
+            if (!match.Success || IsoLanguages.Find(match.Groups["iso_code"].Value.ToLowerInvariant()) == null)
+            {
+                return false;
+            }
+
+            simpleFilename = simpleFilename.Remove(match.Groups["tag"].Index, match.Groups["tag"].Length);
+
+            return true;
         }
     }
 }

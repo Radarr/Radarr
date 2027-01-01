@@ -1,5 +1,6 @@
 using FluentAssertions;
 using NUnit.Framework;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MovieImport.Aggregation.Aggregators;
 using NzbDrone.Core.Test.Framework;
@@ -43,6 +44,21 @@ namespace NzbDrone.Core.Test.MediaFiles.movieImport.Aggregation.Aggregators
             var subtitleTitleInfo = Subject.CleanSubtitleTitleInfo(movieFile, path, null);
 
             subtitleTitleInfo.LanguageTags.Should().NotContain("default");
+        }
+
+        [TestCase("The.White.Title.2020.1080p.mkv", "The.White.Title.2020.1080p.en.hi.srt", "hi")]
+        [TestCase("The.White.Title.2020.1080p.mkv", "The.White.Title.2020.1080p.en.sdh.srt", "sdh")]
+        public void should_keep_tag_when_it_is_only_part_of_a_word_in_file_title(string relativePath, string path, string expectedTag)
+        {
+            var movieFile = new MovieFile
+            {
+                RelativePath = relativePath
+            };
+
+            var subtitleTitleInfo = Subject.CleanSubtitleTitleInfo(movieFile, path, null);
+
+            subtitleTitleInfo.Language.Should().Be(Language.English);
+            subtitleTitleInfo.LanguageTags.Should().BeEquivalentTo(new[] { expectedTag });
         }
     }
 }
