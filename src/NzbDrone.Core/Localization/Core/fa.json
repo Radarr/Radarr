@@ -61,5 +61,8 @@
     "EditCollection": "افزودن پیوند",
     "DeleteReleaseProfile": "افزودن نمایه تاخیر",
     "DeleteDelayProfile": "افزودن نمایه تاخیر",
-    "DeleteQualityProfile": "افزودن نمایه تاخیر"
+    "DeleteQualityProfile": "افزودن نمایه تاخیر",
+    "EditQualityProfile": "افزودن نمایه تاخیر",
+    "QualityProfile": "افزودن نمایه تاخیر",
+    "AutoTaggingSpecificationQualityProfile": "افزودن نمایه تاخیر"
 }

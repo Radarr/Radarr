@@ -1571,7 +1571,7 @@
     "DeleteAutoTag": "Elimina etichetta automatica",
     "DeleteMovieFolderCountWithFilesConfirmation": "Sei sicuro di voler eliminare {count} applicazione(i) selezionata(e)?",
     "DeleteRemotePathMappingMessageText": "Vuoi eliminare questa mappatura del percorso remoto?",
-    "DownloadClientFloodSettingsStartOnAdd": "Cerca dopo aggiunta",
+    "DownloadClientFloodSettingsStartOnAdd": "Avvia all’aggiunta",
     "DownloadClientSettingsOlderPriority": "Priorità uscite più vecchie",
     "FavoriteFolderRemove": "Rimuovi cartella radice",
     "MovieCollectionRootFolderMissingRootHealthCheckMessage": "Persa la cartella principale per l’importazione delle liste : {rootFolderInfo}",
@@ -1748,5 +1748,10 @@
     "DownloadClientRemovesCompletedDownloadsHealthCheckMessage": "Il client di download {0} è impostato per rimuovere i download completati. Questo può causare la rimozione dei download dal client prima che {1} possa importarli.",
     "ImportListsSimklSettingsUserListTypeWatching": "In attesa",
     "NotificationsSettingsUpdateMapPathsToMovieHelpText": "Percorso {serviceName}, usato per modificare i percorsi delle serie quando {serviceName} vede il percorso della libreria diversamente da {appName} (richiede 'Aggiorna Libreria')",
-    "SslKeyPath": "Percorso Certificato SSL"
+    "SslKeyPath": "Percorso Certificato SSL",
+    "DownloadClientTransmissionSettingsCategoryHelpText": "Categoria di riserva predefinita se non esiste una categoria mappata per una release. Aggiungere una categoria specifica per {appName} evita conflitti con download non correlati a {appName}. Usare una categoria è opzionale ma fortemente consigliato. Crea una sottocartella [categoria] nella cartella di output.",
+    "DownloadClientFloodSettingsPostImportTags": "Etichette dopo l’importazione",
+    "DownloadClientQbittorrentValidationQueueingNotEnabled": "Coda disattivata",
+    "DownloadClientQbittorrentValidationCategoryAddFailure": "Configurazione della categoria non riuscita",
+    "DownloadClientQbittorrentTorrentStateStalled": "Download bloccato per assenza di connessioni"
 }

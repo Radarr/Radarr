@@ -1335,5 +1335,20 @@
     "FormatAgeDays": "dagar",
     "TaskUserAgentTooltip": "User-Agent som skickades av programmet som anropade API:et",
     "IndexerSettingsApiUrl": "API-adress",
-    "FormatAgeDay": "dagar"
+    "FormatAgeDay": "dagar",
+    "EditConditionImplementation": "Redigera anslutning – {implementationName}",
+    "ConnectionSettingsUrlBaseHelpText": "Lägger till ett prefix i URL:en för {clientName}, till exempel {url}.",
+    "FailedToUpdateSettings": "Det gick inte att hämta inställningarna",
+    "EditConnectionImplementation": "Redigera anslutning – {implementationName}",
+    "SizeLimit": "Storleksgräns för loggar",
+    "AllowedHostsNotConfiguredHealthCheckMessage": "Inga tillåtna värdar har angetts. {appName} godtar förfrågningar för alla värdnamn och IP-adresser. Ange tillåtna värdar i de allmänna inställningarna för att begränsa vilka värdnamn som kan användas för att nå {appName}.",
+    "DownloadClientDelugeSettingsDirectoryCompletedHelpText": "Valfri mapp för nedladdningar. Lämna tomt för att använda standardmappen i Aria2.",
+    "DownloadClientDelugeSettingsDirectoryHelpText": "Valfri mapp för nedladdningar. Lämna tomt för att använda standardmappen i Aria2.",
+    "ImportListMissingRoot": "Flera rotmappar saknas för filmsamlingar: {0}",
+    "SelectFolderModalTitle": "{modalTitle} – välj nedladdningsklient",
+    "AddConditionImplementation": "Lägg till anslutning – {implementationName}",
+    "AddImportListImplementation": "Lägg till indexerare – {implementationName}",
+    "EditImportListImplementation": "Redigera indexerare – {implementationName}",
+    "ImportListsTraktSettingsAdditionalParametersHelpText": "Ytterligare parametrar",
+    "InvalidMovieInfoLanguageLanguage": "Gränssnittsspråket är ogiltigt. Välj ett giltigt språk och spara inställningarna."
 }

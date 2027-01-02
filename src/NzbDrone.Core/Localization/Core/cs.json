@@ -1596,5 +1596,6 @@
     "Keywords": "Klíčová slova",
     "SslKeyPath": "Cesta certifikátu SSL",
     "DownloadClientTransmissionSettingsCategoryHelpText": "Výchozí záložní kategorie, pokud pro vydání neexistuje žádná namapovaná kategorie. Přidáním kategorie specifické pro {appName} se zabrání konfliktům s nesouvisejícími stahováními, která nejsou {appName}. Použití kategorie je nepovinné, ale důrazně se doporučuje. Vytvoří podadresář [kategorie] ve výstupním adresáři.",
-    "RemoveFavoriteFolderWithPath": "Přidat {path} do oblíbených adresářů"
+    "RemoveFavoriteFolderWithPath": "Přidat {path} do oblíbených adresářů",
+    "RemoveRecentFolderWithPath": "Přidat {path} do oblíbených adresářů"
 }

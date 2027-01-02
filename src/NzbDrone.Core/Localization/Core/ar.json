@@ -1162,5 +1162,6 @@
     "EditSelectedImportLists": "حذف ملفات الأفلام المحددة",
     "AutoTaggingRequiredHelpText": "يجب أن يتطابق شرط {0} هذا مع التنسيق المخصص المراد تطبيقه. وبخلاف ذلك ، تكون مطابقة {1} واحدة كافية.",
     "MovieCollectionRootFolderMissingRootHealthCheckMessage": "عدة مجلدات جذر مفقودة: {0}",
-    "SslKeyPath": "مسار شهادة SSL"
+    "SslKeyPath": "مسار شهادة SSL",
+    "ImportListMissingRoot": "عدة مجلدات جذر مفقودة: {0}"
 }

@@ -42,5 +42,12 @@
     "Connections": "Add Connection",
     "EditAutoTag": "添加",
     "EditConditionImplementation": "china",
-    "EditConnectionImplementation": "china"
+    "EditConnectionImplementation": "china",
+    "Collection": "Add Connection",
+    "Collections": "Add Connection",
+    "Connect": "Add Connection",
+    "ConnectionLost": "Add Connection",
+    "EditDownloadClientImplementation": "china",
+    "EditImportListImplementation": "china",
+    "EditIndexerImplementation": "china"
 }

@@ -1961,5 +1961,10 @@
     "NotificationsGotifySettingIncludeMoviePoster": "Включване на постер",
     "DeleteMovieFolderMovieCount": "{episodeFileCount} файла с епизоди с общ размер {size}",
     "NotificationsSettingsUpdateMapPathsToMovieHelpText": "Път на {serviceName}, използван за промяна на пътищата до сериалите, когато {serviceName} вижда местоположението на библиотеката по различен начин от {appName} (Изисква 'Актуализиране на библиотеката')",
-    "Keywords": "Ключова/и дума/и"
+    "Keywords": "Ключова/и дума/и",
+    "ShowImdbRatingHelpText": "Показване на тагове под постера",
+    "ShowRottenTomatoesRatingHelpText": "Показване на тагове под постера",
+    "ShowTmdbRatingHelpText": "Показване на тагове под постера",
+    "MovieDownloaded": "Изтеглянето е игнорирано",
+    "MetadataSettingsMovieMetadata": "URL адрес на метаданните на сериали"
 }

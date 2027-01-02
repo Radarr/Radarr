@@ -2085,5 +2085,6 @@
     "NotificationsNtfySettingsHeaders": "Заголовки",
     "AddFavoriteFolderWithPath": "Добавить",
     "RemoveFavoriteFolderWithPath": "Добавить",
-    "CancelTaskWithName": "Отменить {name}"
+    "CancelTaskWithName": "Отменить {name}",
+    "RemoveRecentFolderWithPath": "Добавить"
 }

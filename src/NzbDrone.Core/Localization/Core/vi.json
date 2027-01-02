@@ -1202,5 +1202,6 @@
     "AutoTaggingRequiredHelpText": "Điều kiện {0} này phải phù hợp để áp dụng định dạng tùy chỉnh. Nếu không, một kết hợp {1} duy nhất là đủ.",
     "MovieCollectionRootFolderMissingRootHealthCheckMessage": "Nhiều thư mục gốc bị thiếu: {0}",
     "ImportListsSimklSettingsUserListTypeWatching": "Đang chờ",
-    "SslKeyPath": "Đường dẫn cảnh báo SSL"
+    "SslKeyPath": "Đường dẫn cảnh báo SSL",
+    "ImportListMissingRoot": "Nhiều thư mục gốc bị thiếu: {0}"
 }
