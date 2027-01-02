@@ -48,7 +48,7 @@ For css changes `yarn stylelint-windows --fix` {.is-info}
      yarn install
      ```
 
-- Start webpack to monitor your development environment for any changes that need post-processing using:
+- Start the Vite dev server to monitor your development environment for any changes using:
 
      ```bash
      yarn start

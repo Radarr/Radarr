@@ -189,5 +189,25 @@ namespace NzbDrone.Test.Common
 
             ApiKey = apiKey;
         }
+
+        public static void EnsureUiContent()
+        {
+            // Writes a dummy CSS file for testing static resources, since neither debug nor
+            // release builds ship one as part of running the integration tests. Called once
+            // per test assembly via a SetUpFixture so parallel fixtures don't race on the
+            // shared file.
+
+            var contentDirectory = BuildInfo.IsDebug
+                ? Path.Combine(TestContext.CurrentContext.TestDirectory, "..", "..", "_output", "UI", "Content")
+                : Path.Combine(TestContext.CurrentContext.TestDirectory, "bin", "UI", "Content");
+            var stylesPath = Path.Combine(contentDirectory, "styles.css");
+
+            Directory.CreateDirectory(contentDirectory);
+
+            if (!File.Exists(stylesPath))
+            {
+                File.WriteAllText(stylesPath, ".test { display: flex; }");
+            }
+        }
     }
 }
