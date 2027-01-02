@@ -2089,5 +2089,6 @@
     "RestoreBackupWithName": "Sicherung {name} löschen",
     "RemoveFavoriteFolderWithPath": "Füge {path} zu deinen Lieblingsordnern hinzu",
     "ImportListsTraktSettingsSmartList": "Liste",
-    "ReadTheWikiForHealthIssue": "{Mitteilung}"
+    "ReadTheWikiForHealthIssue": "{Mitteilung}",
+    "RemoveRecentFolderWithPath": "Füge {path} zu deinen Lieblingsordnern hinzu"
 }

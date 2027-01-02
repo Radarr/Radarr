@@ -1158,5 +1158,6 @@
     "AutoTaggingRequiredHelpText": "लागू करने के लिए कस्टम प्रारूप के लिए इस {0} की स्थिति का मिलान होना चाहिए। अन्यथा एक {१} मैच पर्याप्त है।",
     "MassSearchCancelWarning": "यह एक बार रद्द नहीं किया जा सकता है जब तक कि रेडर को फिर से शुरू किए बिना।",
     "MovieCollectionRootFolderMissingRootHealthCheckMessage": "एकाधिक रूट फ़ोल्डर गायब हैं: {0}",
-    "SslKeyPath": "एसएसएल सर्टिफिकेट पाथ"
+    "SslKeyPath": "एसएसएल सर्टिफिकेट पाथ",
+    "ImportListMissingRoot": "एकाधिक रूट फ़ोल्डर गायब हैं: {0}"
 }

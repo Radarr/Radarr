@@ -1188,5 +1188,6 @@
     "CountImportListsSelected": "{count} film er valgt",
     "EditSelectedImportLists": "Slet valgte filmfiler",
     "MovieCollectionRootFolderMissingRootHealthCheckMessage": "Der mangler flere rodmapper: {0}",
-    "SslKeyPath": "SSL-certificeret sti"
+    "SslKeyPath": "SSL-certificeret sti",
+    "ImportListMissingRoot": "Der mangler flere rodmapper: {0}"
 }

@@ -1964,5 +1964,13 @@
     "AllowedHostsNotConfiguredHealthCheckMessage": "ההגדרה מארחים מורשים אינה מוגדרת, {appName} יקבל בקשות עבור כל שם מארח. הגדר רשימת מארחים מורשים בהגדרות הכלליות כדי להגביל את שמות המארח המורשים לגשת ל-{appName}.",
     "AnnouncedMovieAvailabilityDescription": "סרטים נחשבים לזמינים ברגע שהם מתווספים ל {appName}.",
     "AutoTaggingSpecificationKeyword": "מילות-מפתח",
-    "AutoTaggingSpecificationMaximumRuntime": "זמן הרצה מרבי"
+    "AutoTaggingSpecificationMaximumRuntime": "זמן הרצה מרבי",
+    "ShowImdbRatingHelpText": "הצג תגיות תחת הפוסטר",
+    "ShowRottenTomatoesRatingHelpText": "הצג תגיות תחת הפוסטר",
+    "ShowTmdbRatingHelpText": "הצג תגיות תחת הפוסטר",
+    "MovieDownloaded": "התעלמו מההורדה",
+    "MetadataSettingsMovieMetadata": "כתובת URL למטא-דאטה של סדרה",
+    "AutoTaggingSpecificationMinimumRuntime": "זמן הרצה מרבי",
+    "Keywords": "מילות-מפתח",
+    "RemoveFavoriteFolderWithPath": "הוסף{path}לתיקיית מועדפים"
 }

@@ -1160,5 +1160,6 @@
     "EditSelectedImportLists": "ลบไฟล์ภาพยนตร์ที่เลือก",
     "AutoTaggingRequiredHelpText": "เงื่อนไข {0} นี้ต้องตรงกับรูปแบบที่กำหนดเองจึงจะใช้ได้ มิฉะนั้นการจับคู่ {1} รายการเดียวก็เพียงพอแล้ว",
     "MovieCollectionRootFolderMissingRootHealthCheckMessage": "ไม่มีโฟลเดอร์รากหลายโฟลเดอร์: {0}",
-    "SslKeyPath": "เส้นทางใบรับรอง SSL"
+    "SslKeyPath": "เส้นทางใบรับรอง SSL",
+    "ImportListMissingRoot": "ไม่มีโฟลเดอร์รากหลายโฟลเดอร์: {0}"
 }

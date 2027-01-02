@@ -1251,5 +1251,6 @@
     "AutoTaggingRequiredHelpText": "Această condiție {0} trebuie să se potrivească pentru aplicarea formatului personalizat. În caz contrar, o singură potrivire {1} este suficientă.",
     "NotificationsTraktSettingsAuthUser": "Nume utilizator autentificare",
     "MovieCollectionRootFolderMissingRootHealthCheckMessage": "Lipsesc multiple foldere rădăcină: {0}",
-    "SslKeyPath": "Calea SSL Cert"
+    "SslKeyPath": "Calea SSL Cert",
+    "ImportListMissingRoot": "Lipsesc multiple foldere rădăcină: {0}"
 }

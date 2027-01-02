@@ -8,5 +8,15 @@
     "Discord": "Discord",
     "Docker": "Docker",
     "ApiKey": "API raktas",
-    "Port": "Prievadas"
+    "Port": "Prievadas",
+    "Connection": "Pridėti jungtį",
+    "Connections": "Pridėti jungtį",
+    "Discover": "Discord",
+    "MinutesSixty": "60 minučių: {0}",
+    "AddCondition": "Pridėti jungtį",
+    "AddConditionImplementation": "Pridėti jungtį - {implementationName}",
+    "AddImportListImplementation": "Pridėti jungtį - {implementationName}",
+    "AddIndexerImplementation": "Pridėti jungtį - {implementationName}",
+    "EditConditionImplementation": "Pridėti jungtį - {implementationName}",
+    "EditConnectionImplementation": "Pridėti jungtį - {implementationName}"
 }

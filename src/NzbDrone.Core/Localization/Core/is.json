@@ -1159,5 +1159,6 @@
     "EditSelectedImportLists": "Eyða völdum kvikmyndaskrám",
     "AutoTaggingRequiredHelpText": "Þetta {0} skilyrði verður að passa til að sérsniðna sniðið gildi. Annars nægir einn {1} samsvörun.",
     "MovieCollectionRootFolderMissingRootHealthCheckMessage": "Margar rótarmöppur vantar: {0}",
-    "SslKeyPath": "SSL vottunarleið"
+    "SslKeyPath": "SSL vottunarleið",
+    "ImportListMissingRoot": "Margar rótarmöppur vantar: {0}"
 }
