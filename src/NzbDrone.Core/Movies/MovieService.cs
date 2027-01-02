@@ -34,6 +34,7 @@ namespace NzbDrone.Core.Movies
         bool MovieExists(Movie movie);
         List<Movie> GetMoviesByFileId(int fileId);
         List<Movie> GetMoviesByCollectionTmdbId(int collectionId);
+        List<Movie> GetMoviesByStatus(MovieStatusType status);
         List<Movie> GetMoviesBetweenDates(DateTime start, DateTime end, bool includeUnmonitored);
         PagingSpec<Movie> MoviesWithoutFiles(PagingSpec<Movie> pagingSpec);
         void DeleteMovie(int movieId, bool deleteFiles, bool addImportListExclusion = false);
@@ -345,6 +346,11 @@ namespace NzbDrone.Core.Movies
         public List<Movie> GetMoviesByCollectionTmdbId(int collectionId)
         {
             return _movieRepository.GetMoviesByCollectionTmdbId(collectionId);
+        }
+
+        public List<Movie> GetMoviesByStatus(MovieStatusType status)
+        {
+            return _movieRepository.GetMoviesByStatus(status);
         }
 
         public List<Movie> GetMoviesBetweenDates(DateTime start, DateTime end, bool includeUnmonitored)
